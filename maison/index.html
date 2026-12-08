@@ -196,7 +196,7 @@
   ];
   var ENERGIES = [
     { id:'elec', nom:'Électricité', unite:'kWh', ico:'⚡', coul:'#f59e0b', prix:'prixElec', cat:'electricite' },
-    { id:'gaz', nom:'Gaz', unite:'kWh', ico:'🔥', coul:'#ef4444', prix:'prixGaz', cat:'gaz' },
+    { id:'gaz', nom:'Gaz', unite:'kWh', uniteIndex:'m³', coef:'coefGaz', ico:'🔥', coul:'#ef4444', prix:'prixGaz', cat:'gaz' },
     { id:'eau', nom:'Eau', unite:'m³', ico:'💧', coul:'#0ea5e9', prix:'prixEau', cat:'eau' }
   ];
   var REPETITIONS = [['aucune','Une seule fois'],['mensuelle','Tous les mois'],['trimestrielle','Tous les 3 mois'],['semestrielle','Tous les 6 mois'],['annuelle','Tous les ans'],['2ans','Tous les 2 ans']];
@@ -223,6 +223,9 @@
   function joursAvant(s) { return Math.round((dateObj(s) - dateObj(aujourdhui())) / 86400000); }
   function categorie(id) { return CATEGORIES.filter(function (c) { return c.id === id; })[0] || CATEGORIES[CATEGORIES.length - 1]; }
   function energie(id) { return ENERGIES.filter(function (e) { return e.id === id; })[0] || ENERGIES[0]; }
+  // Gaz : le compteur compte en m³, la facture en kWh (environ 11 kWh par m³, réglable).
+  function coef(e) { if (!e.coef) return 1; var c = Number(String(D.reglages[e.coef] || '11.1').replace(',', '.')); return c > 0 && isFinite(c) ? c : 11.1; }
+  function uniteIndex(e) { return e.uniteIndex || e.unite; }
   function prix(e) { var p = Number(String(D.reglages[e.prix] || '').replace(',', '.')); return isFinite(p) ? p : 0; }
   function message(t) { var m = el('message'); m.textContent = t; m.hidden = false; clearTimeout(message.t); message.t = setTimeout(function () { m.hidden = true; }, 2600); }
 
@@ -255,7 +258,7 @@
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     var res = {};
     for (var i = 1; i < r.length; i++) {
-      var d0 = dateObj(r[i - 1].date), d1 = dateObj(r[i].date), delta = r[i].index - r[i - 1].index;
+      var d0 = dateObj(r[i - 1].date), d1 = dateObj(r[i].date), delta = (r[i].index - r[i - 1].index) * coef(energie(eid));
       var jours = Math.round((d1 - d0) / 86400000);
       if (jours <= 0 || delta < 0) continue;
       var parJour = delta / jours;
@@ -440,14 +443,14 @@
       '<div class="tuile"><div class="t">Depuis janvier ' + an + '</div><div class="v">' + nombre(totalAn) + ' ' + e.unite + '</div><div class="petit">≈ ' + euros(totalAn * p) + '</div></div>' +
       '<div class="tuile" data-aller="Depenses"><div class="t">Factures ' + an + '</div><div class="v">' + euros(factures, 0) + '</div><div class="petit">dans Dépenses</div></div></div>' +
       '<h2>Consommation ' + an + '</h2><div class="carte">' + graphBarres(parMois, e.coul, function (v) { return nombre(v) + ' ' + e.unite; }) +
-      '<div class="petit" style="margin-top:6px">Prix utilisé : ' + nombre(p, 4) + ' € / ' + e.unite + ' (modifiable dans Réglages)</div></div>' +
+      '<div class="petit" style="margin-top:6px">Prix utilisé : ' + nombre(p, 4) + ' € / ' + e.unite + (e.coef ? ' · ' + nombre(coef(e), 2) + ' kWh par m³' : '') + ' (modifiable dans Réglages)</div></div>' +
       '<h2>Relevés</h2>' +
       '<button type="button" class="btn principal" id="btnReleve" style="width:100%;margin-bottom:14px">+ Nouveau relevé ' + e.nom.toLowerCase() + '</button>' +
       (rel.length ? '<div class="liste">' + rel.map(function (x, i) {
         var suiv = rel[i + 1], delta = suiv ? x.index - suiv.index : null;
         return '<div class="ligne" data-rel="' + h(x.id) + '"><div class="ico" style="background:' + e.coul + '22">' + e.ico + '</div>' +
-          '<div class="milieu"><div class="titre">' + nombre(x.index, 2) + ' ' + e.unite + '</div><div class="detail">' + h(dateLongue(x.date)) + (x.note ? ' · ' + h(x.note) : '') + '</div></div>' +
-          (delta != null && delta >= 0 ? '<div class="droite">+' + nombre(delta) + '</div>' : '') + '</div>';
+          '<div class="milieu"><div class="titre">' + nombre(x.index, 2) + ' ' + uniteIndex(e) + '</div><div class="detail">' + h(dateLongue(x.date)) + (x.note ? ' · ' + h(x.note) : '') + '</div></div>' +
+          (delta != null && delta >= 0 ? '<div class="droite">+' + nombre(delta) + (e.coef ? ' ' + uniteIndex(e) : '') + '</div>' : '') + '</div>';
       }).join('') + '</div>' : '<div class="vide">Aucun relevé.<br>Notez l\'index du compteur une fois par mois<br>pour suivre la consommation.</div>') +
       (dernier ? '' : '');
     el('vueEnergie').querySelectorAll('[data-energie]').forEach(function (b) { b.onclick = function () { energieChoisie = b.getAttribute('data-energie'); dessiner(); }; });
@@ -478,7 +481,7 @@
       '<div class="haut"><h1 style="margin:0">Réglages</h1><button class="rond" type="button" id="btnRetour" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
       '<div class="carte">' + champ('prenom', 'Votre prénom (pour « Bonjour »)') + champ('nom', 'Nom de la maison') + champ('adresse', 'Adresse', 'text', 'rue, code postal, Metz') +
       champ('lienDrive', 'Lien du dossier Google Drive (factures, documents)', 'url', 'https://drive.google.com/…') + '</div>' +
-      '<h2>Prix de l\'énergie</h2><div class="carte"><div class="duo">' + champ('prixElec', 'Électricité (€/kWh)', 'number') + champ('prixGaz', 'Gaz (€/kWh)', 'number') + '</div>' + champ('prixEau', 'Eau (€/m³)', 'number') + '</div>' +
+      '<h2>Prix de l\'énergie</h2><div class="carte"><div class="duo">' + champ('prixElec', 'Électricité (€/kWh)', 'number') + champ('prixGaz', 'Gaz (€/kWh)', 'number') + '</div>' + '<div class="duo">' + champ('prixEau', 'Eau (€/m³)', 'number') + champ('coefGaz', 'Gaz : kWh par m³', 'number') + '</div></div>' +
       '<div class="actions" style="margin-top:18px"><button type="button" class="btn principal" id="btnSauver">Enregistrer</button></div>' +
       '<h2>Données</h2><div class="liste">' +
       (D.url ? '<a class="ligne" href="' + h(D.url) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="ico" style="background:#16a34a22">📊</div><div class="milieu"><div class="titre">Ouvrir le fichier Google Sheets</div><div class="detail">Toutes les données de l\'appli</div></div></a>' : '') +
@@ -487,7 +490,7 @@
       '<p class="synchro">Maison · données dans le Google Drive de djephx57</p>';
     el('btnRetour').onclick = function () { aller('Accueil'); };
     el('btnSauver').onclick = function () {
-      var v = {}; ['prenom', 'nom', 'adresse', 'lienDrive', 'prixElec', 'prixGaz', 'prixEau'].forEach(function (k) { v[k] = el('rg_' + k).value.trim(); });
+      var v = {}; ['prenom', 'nom', 'adresse', 'lienDrive', 'prixElec', 'prixGaz', 'prixEau', 'coefGaz'].forEach(function (k) { v[k] = el('rg_' + k).value.trim(); });
       if (v.lienDrive && !/^https:\/\//.test(v.lienDrive)) { message('Le lien doit commencer par https://'); return; }
       attente(true); appel('majReglages', [v]).then(function (d) { attente(false); recevoir(d); message('Réglages enregistrés'); }).catch(function (e) { attente(false); message(e.message); });
     };
@@ -534,7 +537,7 @@
   function formReleve(x) {
     var neuf = !x.id, e = energie(x.energie || 'elec'), der = relevesDe(e.id)[0];
     ouvrir('<h3>' + (neuf ? 'Nouveau relevé' : 'Modifier le relevé') + '</h3>' +
-      '<div class="champ"><label>Compteur</label><select id="fEn">' + ENERGIES.map(function (z) { return '<option value="' + z.id + '"' + (z.id === e.id ? ' selected' : '') + '>' + z.ico + ' ' + z.nom + ' (' + z.unite + ')</option>'; }).join('') + '</select></div>' +
+      '<div class="champ"><label>Compteur</label><select id="fEn">' + ENERGIES.map(function (z) { return '<option value="' + z.id + '"' + (z.id === e.id ? ' selected' : '') + '>' + z.ico + ' ' + z.nom + ' (' + uniteIndex(z) + ')</option>'; }).join('') + '</select></div>' +
       '<div class="duo"><div class="champ"><label>Index du compteur</label><input id="fIndex" type="text" inputmode="decimal" value="' + (x.index != null ? h(String(x.index).replace('.', ',')) : '') + '" placeholder="' + (der && neuf ? 'dernier : ' + h(nombre(der.index, 2)) : '') + '"></div>' +
       '<div class="champ"><label>Date</label><input id="fDate" type="date" value="' + h(x.date || aujourdhui()) + '"></div></div>' +
       '<div class="champ"><label>Note</label><input id="fNote" type="text" placeholder="facultatif" value="' + h(x.note || '') + '"></div>' +

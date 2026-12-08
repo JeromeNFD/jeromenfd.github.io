@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Maison</title>
@@ -177,6 +179,16 @@
     <button class="btn principal" id="btnConnexion" type="button" style="padding:15px 28px">Se connecter avec Google</button>
   </div>
 </div>
+<div id="ecranVerrou" class="accueilVide" hidden>
+  <div>
+    <img src="/maison/icone-512.png" alt="">
+    <h1>Maison verrouillée</h1>
+    <p>Déverrouillez avec Face ID (ou le code de l'iPhone).</p>
+    <button class="btn principal" id="btnDeverrouiller" type="button" style="padding:15px 28px">🔓 Déverrouiller</button>
+    <p id="verrouErreur" style="color:#e11d48;font-size:14px;margin-top:14px" hidden></p>
+    <button class="btn" id="btnVerrouGoogle" type="button" style="margin-top:8px;padding:12px 22px" hidden>Se reconnecter avec Google</button>
+  </div>
+</div>
 <div id="ecranChargement" class="accueilVide" hidden>
   <div><img src="/maison/icone-512.png" alt=""><div class="roue"></div></div>
 </div>
@@ -261,9 +273,82 @@
   function prix(e) { var p = Number(String(D.reglages[e.prix] || '').replace(',', '.')); return isFinite(p) ? p : 0; }
   function message(t) { var m = el('message'); m.textContent = t; m.hidden = false; clearTimeout(message.t); message.t = setTimeout(function () { m.hidden = true; }, 2600); }
 
+  // ---------- Sécurité ----------
+  function nomAppareil() {
+    var u = navigator.userAgent || '', a = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'PC Windows' : /Macintosh/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Appareil';
+    var n = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : (navigator.standalone ? 'appli écran d\'accueil' : 'navigateur');
+    return a + ' · ' + n;
+  }
+  function octets(n) { var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function deb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function faceIdPossible() {
+    if (!window.PublicKeyCredential || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.resolve(false);
+    return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; });
+  }
+  // Face ID reste sur l'iPhone : l'appli demande seulement à l'iPhone de vérifier que c'est bien vous.
+  function activerFaceId() {
+    return navigator.credentials.create({ publicKey: {
+      challenge: octets(32), rp: { name: 'Maison' },
+      user: { id: octets(16), name: lire('maisonEmail') || 'Maison', displayName: 'Maison' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none' } })
+      .then(function (c) { ecrire('maisonVerrou', b64(c.rawId)); });
+  }
+  function verifierFaceId() {
+    return navigator.credentials.get({ publicKey: {
+      challenge: octets(32), allowCredentials: [{ type: 'public-key', id: deb64(lire('maisonVerrou')), transports: ['internal'] }],
+      userVerification: 'required', timeout: 60000 } });
+  }
+  var deverrouille = false, cacheDepuis = 0;
+  function montrerVerrou() {
+    deverrouille = false; fermer();
+    el('appli').hidden = true; el('barre').hidden = true; el('ecranChargement').hidden = true; el('ecranConnexion').hidden = true;
+    el('ecranVerrou').hidden = false; el('verrouErreur').hidden = true; el('btnVerrouGoogle').hidden = true;
+  }
+  el('btnDeverrouiller').onclick = function () {
+    verifierFaceId().then(function () {
+      deverrouille = true; el('ecranVerrou').hidden = true;
+      if (D) { montrerAppli(); dessiner(); } else el('ecranChargement').hidden = false;
+      charger();
+    }).catch(function () {
+      el('verrouErreur').textContent = 'Déverrouillage refusé ou annulé.'; el('verrouErreur').hidden = false; el('btnVerrouGoogle').hidden = false;
+    });
+  };
+  el('btnVerrouGoogle').onclick = function () {
+    if (!confirm('Effacer les données de cet appareil et se reconnecter avec Google ?')) return;
+    ecrire(K_JETON, null); ecrire(K_DONNEES, null); ecrire('maisonVerrou', null); location.href = CONNEXION;
+  };
+  // Verrouille à nouveau si l'appli est restée en arrière-plan plus de 2 minutes.
+  document.addEventListener('visibilitychange', function () {
+    if (!lire('maisonVerrou')) return;
+    if (document.hidden) cacheDepuis = Date.now();
+    else if (cacheDepuis && Date.now() - cacheDepuis > 120000) montrerVerrou();
+  });
+  function dateHeure(ms) { var d = new Date(Number(ms)); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+  function formAppareils() {
+    ouvrir('<h3>Appareils connectés</h3><div id="listeAppareils"><div class="roue"></div></div>');
+    appel('appareils', []).then(function (l) {
+      if (!el('listeAppareils')) return;
+      el('listeAppareils').innerHTML = '<div class="liste">' + l.map(function (a) {
+        return '<div class="ligne"><div class="ico" style="background:#4f46e522">' + (/iPhone|iPad|Android/.test(a.appareil) ? '📱' : '💻') + '</div><div class="milieu"><div class="titre">' + h(a.appareil) + (a.moi ? ' <span style="color:#16a34a">· cet appareil</span>' : '') + '</div>' +
+          '<div class="detail">Connecté le ' + dateHeure(a.premier) + '<br>Dernière utilisation le ' + dateHeure(a.dernier) + '</div></div></div>';
+      }).join('') + '</div><p class="info" style="margin-top:12px">Un appareil que vous ne connaissez pas ? Utilisez « Déconnecter tous les appareils ».</p>';
+    }).catch(function (e) { if (el('listeAppareils')) el('listeAppareils').textContent = e.message; });
+  }
+  function surveillerAppareils() {
+    var vu = Number(lire('maisonVuAppareils') || 0);
+    appel('appareils', []).then(function (l) {
+      var nouveaux = l.filter(function (a) { return !a.moi && a.premier > vu; });
+      ecrire('maisonVuAppareils', String(Date.now()));
+      if (vu && nouveaux.length) alert('⚠️ Nouvel appareil connecté à Maison :\n' + nouveaux.map(function (a) { return a.appareil + ' le ' + dateHeure(a.premier); }).join('\n') + '\n\nSi ce n\'est pas vous : Réglages → Déconnecter tous les appareils.');
+    }).catch(function () {});
+  }
+
   // ---------- Serveur ----------
   function appel(fn, args) {
-    return fetch(SERVEUR, { method: 'POST', body: JSON.stringify({ jeton: lire(K_JETON), fn: fn, args: args || [] }) })
+    return fetch(SERVEUR, { method: 'POST', body: JSON.stringify({ jeton: lire(K_JETON), fn: fn, args: args || [], appareil: nomAppareil() }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d.connexion) { ecrire(K_JETON, null); montrerConnexion(); throw new Error('Reconnectez-vous.'); }
@@ -632,6 +717,10 @@
       (D.url ? '<a class="ligne" href="' + h(D.url) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="ico" style="background:#16a34a22">📊</div><div class="milieu"><div class="titre">Ouvrir le fichier Google Sheets</div><div class="detail">Toutes les données de l\'appli</div></div></a>' : '') +
       '<div class="ligne" id="btnActualiser"><div class="ico" style="background:#2563eb22">🔄</div><div class="milieu"><div class="titre">Actualiser</div><div class="detail">Recharger les données</div></div></div>' +
       '<div class="ligne" id="btnDeconnexion"><div class="ico" style="background:#e11d4822">🚪</div><div class="milieu"><div class="titre">Se déconnecter</div><div class="detail">' + h(lire('maisonEmail') || '') + '</div></div></div></div>' +
+      '<h2>Sécurité</h2><div class="liste">' +
+      '<div class="ligne" id="btnFaceId"><div class="ico" style="background:#16a34a22">🔒</div><div class="milieu"><div class="titre">Verrouillage Face ID</div><div class="detail">' + (lire('maisonVerrou') ? 'Activé sur cet appareil · toucher pour désactiver' : 'Désactivé · toucher pour activer') + '</div></div></div>' +
+      '<div class="ligne" id="btnAppareils"><div class="ico" style="background:#4f46e522">📱</div><div class="milieu"><div class="titre">Appareils connectés</div><div class="detail">Voir qui a ouvert l\'appli</div></div></div>' +
+      '<div class="ligne" id="btnPartout"><div class="ico" style="background:#e11d4822">⛔</div><div class="milieu"><div class="titre">Déconnecter tous les appareils</div><div class="detail">En cas de doute ou de téléphone perdu</div></div></div></div>' +
       '<p class="synchro">Maison · données dans le Google Drive de djephx57</p>';
     el('btnRetour').onclick = function () { aller('Accueil'); };
     el('btnSauver').onclick = function () {
@@ -640,7 +729,24 @@
       attente(true); appel('majReglages', [v]).then(function (d) { attente(false); recevoir(d); message('Réglages enregistrés'); }).catch(function (e) { attente(false); message(e.message); });
     };
     el('btnActualiser').onclick = function () { message('Actualisation…'); charger(); };
-    el('btnDeconnexion').onclick = function () { if (confirm('Se déconnecter de l\'appli Maison sur cet appareil ?')) { ecrire(K_JETON, null); ecrire(K_DONNEES, null); location.reload(); } };
+    el('btnDeconnexion').onclick = function () { if (confirm('Se déconnecter de l\'appli Maison sur cet appareil ?')) { ecrire(K_JETON, null); ecrire(K_DONNEES, null); ecrire('maisonVerrou', null); location.reload(); } };
+    el('btnFaceId').onclick = function () {
+      if (lire('maisonVerrou')) {
+        if (confirm('Désactiver le verrouillage Face ID sur cet appareil ?')) { ecrire('maisonVerrou', null); dessiner(); message('Verrouillage désactivé'); }
+        return;
+      }
+      faceIdPossible().then(function (ok) {
+        if (!ok) { message('Face ID n\'est pas disponible sur cet appareil'); return; }
+        activerFaceId().then(function () { dessiner(); message('Verrouillage Face ID activé'); })
+          .catch(function () { message('Activation annulée'); });
+      });
+    };
+    el('btnAppareils').onclick = formAppareils;
+    el('btnPartout').onclick = function () {
+      if (!confirm('Déconnecter TOUS les appareils, y compris celui-ci ?\nIl faudra se reconnecter avec Google.')) return;
+      appel('deconnecterPartout', []).then(function () { ecrire(K_JETON, null); ecrire(K_DONNEES, null); ecrire('maisonVerrou', null); location.reload(); })
+        .catch(function (e) { message(e.message); });
+    };
   }
 
   // ---------- Formulaires ----------
@@ -758,8 +864,10 @@
   }
   if (!lire(K_JETON)) { montrerConnexion(); return; }
   try { D = JSON.parse(lire(K_DONNEES) || 'null'); } catch (e) { D = null; }
+  if (lire('maisonVerrou')) { montrerVerrou(); setTimeout(surveillerAppareils, 4000); return; }
   if (D) { montrerAppli(); dessiner(); } else { el('ecranChargement').hidden = false; }
   charger();
+  setTimeout(surveillerAppareils, 4000);
 })();
 </script>
 </body>

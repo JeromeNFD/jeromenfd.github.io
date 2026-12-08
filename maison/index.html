@@ -682,7 +682,7 @@
       '<div class="tuile" data-aller="Depenses"><div class="t">Factures ' + an + '</div><div class="v">' + euros(factures, 0) + '</div><div class="petit">dans Dépenses</div></div></div>' +
       '<h2>Consommation ' + an + '</h2><div class="carte">' + graphBarres(parMois, e.coul, function (v) { return nombre(v) + ' ' + e.unite; }) +
       '<div class="petit" style="margin-top:6px">Prix utilisé : ' + nombre(p, 4) + ' € / ' + e.unite + (e.coef ? ' · ' + nombre(coef(e), 2) + ' kWh par m³' : '') + ' (modifiable dans Réglages)</div></div>' +
-      blocEcheancier(e) +
+      blocEcheancier(e) + blocFactures(e) +
       '<h2>Relevés</h2>' +
       '<button type="button" class="btn principal" id="btnReleve" style="width:100%;margin-bottom:14px">+ Nouveau relevé ' + e.nom.toLowerCase() + '</button>' +
       (rel.length ? '<div class="liste">' + rel.map(function (x, i) {
@@ -702,7 +702,7 @@
     var auj = aujourdhui();
     var mens = (D.depenses || []).filter(function (x) { return x.categorie === e.cat && /mensualit/i.test(String(x.libelle || '')); })
       .sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
-    var docs = (D.documents || []).filter(function (d) { return d.energie === e.id; });
+    var docs = (D.documents || []).filter(function (d) { return d.energie === e.id && !d.facture; });
     if (!mens.length && !docs.length) return '';
     var payees = mens.filter(function (x) { return String(x.date) <= auj; });
     var total = mens.reduce(function (s, x) { return s + (Number(x.montant) || 0); }, 0);
@@ -716,6 +716,17 @@
         }).join('') + '</tbody></table>' : '') +
       docs.map(function (d) { return '<button type="button" class="btn" data-doc="' + h(d.id) + '" style="width:100%;margin-top:12px">📄 ' + h(d.nom) + ' (PDF)</button>'; }).join('') +
       '</div>';
+  }
+  // Factures du fournisseur (documents à consulter seulement, non comptés dans les dépenses).
+  function blocFactures(e) {
+    var docs = (D.documents || []).filter(function (d) { return d.energie === e.id && d.facture; })
+      .sort(function (a, b) { return String(a.date) < String(b.date) ? 1 : -1; });
+    if (!docs.length) return '';
+    return '<h2>Factures</h2><div class="liste">' + docs.map(function (d) {
+      return '<div class="ligne" data-doc="' + h(d.id) + '" style="cursor:pointer"><div class="ico" style="background:' + e.coul + '22">📄</div>' +
+        '<div class="milieu"><div class="titre" style="white-space:normal;overflow:visible">' + h(d.nom) + '</div><div class="detail">' + h(dateLongue(d.date)) + '</div></div>' +
+        (d.montant ? '<div class="droite">' + h(d.montant) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
   }
   function voirDocument(id) {
     message('Ouverture du document…');

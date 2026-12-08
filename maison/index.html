@@ -356,9 +356,10 @@
   }
   function ligneDepense(x) {
     var c = categorie(x.categorie);
-    return '<div class="ligne" data-dep="' + h(x.id) + '">' +
+    var aVenir = String(x.date) > aujourdhui();   // prélèvement prévu (ex. crédit jusqu'en 2042)
+    return '<div class="ligne" data-dep="' + h(x.id) + '"' + (aVenir ? ' style="opacity:.6"' : '') + '>' +
       '<div class="ico" style="background:' + c.coul + '22">' + c.ico + '</div>' +
-      '<div class="milieu"><div class="titre">' + h(x.libelle || c.nom) + '</div><div class="detail">' + h(c.nom) + ' · ' + h(dateLongue(x.date)) + '</div></div>' +
+      '<div class="milieu"><div class="titre">' + h(x.libelle || c.nom) + '</div><div class="detail">' + h(c.nom) + ' · ' + h(dateLongue(x.date)) + (aVenir ? ' · prévu' : '') + '</div></div>' +
       '<div class="droite">' + euros(x.montant) + '</div></div>';
   }
 
@@ -368,7 +369,7 @@
     var aFaire = D.echeances.filter(function (x) { return x.type === 'entretien' && !x.fait && x.date && joursAvant(x.date) <= 30; }).length;
     var retards = D.echeances.filter(function (x) { return !x.fait && x.date && joursAvant(x.date) < 0; }).length;
     var prochaines = echeancesTriees().filter(function (x) { return !x.fait && x.date && joursAvant(x.date) <= 60; }).slice(0, 4);
-    var dernieres = D.depenses.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 4);
+    var dernieres = D.depenses.filter(function (x) { return String(x.date) <= aujourdhui(); }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 4);
     var ecart = avant ? Math.round((total - avant) / avant * 100) : null;
     el('vueAccueil').innerHTML =
       '<div class="haut"><p class="bonjour">Bonjour' + (r.prenom ? ' ' + h(r.prenom) : '') + '</p>' +
@@ -394,7 +395,7 @@
   function vueDepenses() {
     var a = anneeDep, liste = depensesAnnee(a).sort(function (x, y) { return x.date < y.date ? 1 : -1; });
     var total = liste.reduce(function (s, x) { return s + (Number(x.montant) || 0); }, 0);
-    var moisEcoules = a < new Date().getFullYear() ? 12 : a > new Date().getFullYear() ? 1 : new Date().getMonth() + 1;
+    var moisEcoules = a < new Date().getFullYear() ? 12 : a > new Date().getFullYear() ? 12 : new Date().getMonth() + 1;
     var parCat = {}; liste.forEach(function (x) { parCat[x.categorie] = (parCat[x.categorie] || 0) + (Number(x.montant) || 0); });
     var cats = Object.keys(parCat).sort(function (x, y) { return parCat[y] - parCat[x]; });
     var max = cats.length ? parCat[cats[0]] : 1;

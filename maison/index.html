@@ -43,6 +43,14 @@
   .carte { background:var(--carte); border-radius:26px; box-shadow:var(--ombre); padding:18px; }
   .maisonCarte { padding:16px 18px 18px; }
   .maisonDessin { display:block; width:100%; max-width:380px; margin:0 auto 6px; }
+  /* Vue 3D Google (photo-réaliste) qui tourne autour de la maison */
+  .vue3d { position:relative; height:260px; border-radius:20px; overflow:hidden; margin-bottom:8px; background:#dfe3ea; box-shadow:var(--creux); }
+  .vue3d gmp-map-3d { position:absolute; inset:0; width:100%; height:100%; }
+  .vue3d .badge3d { position:absolute; left:10px; top:10px; z-index:2; background:rgba(255,255,255,.85); border-radius:10px; padding:4px 9px;
+    font-size:12px; font-weight:700; color:#374151; pointer-events:none; }
+  .vue3d .attente3d { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#6b7280; font-size:14px; }
+  .maisonDessin.flotte { animation:flotte 4s ease-in-out infinite; }
+  @keyframes flotte { 50% { transform:translateY(-6px); } }
   .etiquette { font-size:12px; letter-spacing:2px; font-weight:700; color:#6b7280; text-transform:uppercase; margin:8px 0 2px; }
   .maisonNom { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
   .maisonNom b { font-size:26px; font-weight:800; }
@@ -345,6 +353,72 @@
       '<div class="droite">' + euros(x.montant) + '</div></div>';
   }
 
+  // ---------- Vue 3D (Google Maps photo-réaliste) ----------
+  // La clé et l'adresse sont dans les Réglages (fichier privé), jamais dans cette page publique.
+  var vue3d = { boite: null, carte: null, cle: '', echec: false };
+  function vue3dPossible() { return !!(D && D.reglages.cleMaps && (D.reglages.adresse || D.reglages.lat) && !vue3d.echec); }
+  function chargerGoogle(cle) {
+    if (chargerGoogle.p && chargerGoogle.cle === cle) return chargerGoogle.p;
+    chargerGoogle.cle = cle;
+    chargerGoogle.p = new Promise(function (ok, ko) {
+      window.__maisonMaps = ok;
+      window.gm_authFailure = function () { ko(new Error('Clé Google Maps refusée')); vue3dEchec('Clé Google Maps refusée : vérifiez-la dans les Réglages.'); };
+      var s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(cle) + '&v=weekly&language=fr&region=FR&loading=async&callback=__maisonMaps';
+      s.async = true;
+      s.onerror = function () { ko(new Error('Google Maps injoignable')); };
+      document.head.appendChild(s);
+    });
+    return chargerGoogle.p;
+  }
+  function vue3dEchec(texte) {
+    vue3d.echec = true;
+    if (vue.toLowerCase() === 'accueil') dessiner();
+    if (texte) message(texte);
+  }
+  function positionMaison(r) {
+    var lat = Number(String(r.lat).replace(',', '.')), lng = Number(String(r.lng).replace(',', '.'));
+    if (r.lat !== '' && isFinite(lat) && isFinite(lng)) return Promise.resolve({ lat: lat, lng: lng });
+    return google.maps.importLibrary('geocoding').then(function (lib) {
+      return new lib.Geocoder().geocode({ address: r.adresse, region: 'fr' });
+    }).then(function (res) {
+      var p = res.results[0].geometry.location, pos = { lat: p.lat(), lng: p.lng() };
+      // On garde la position pour ne plus la recalculer.
+      appel('majReglages', [{ lat: String(pos.lat), lng: String(pos.lng) }]).then(function (d) { D = d; ecrire(K_DONNEES, JSON.stringify(d)); }).catch(function () {});
+      return pos;
+    });
+  }
+  function placerVue3d(emplacement) {
+    var r = D.reglages;
+    if (vue3d.boite && vue3d.cle === r.cleMaps + '|' + r.adresse) { emplacement.appendChild(vue3d.boite); return; }
+    vue3d.cle = r.cleMaps + '|' + r.adresse;
+    vue3d.boite = document.createElement('div');
+    vue3d.boite.className = 'vue3d';
+    vue3d.boite.innerHTML = '<div class="attente3d">Chargement de la vue 3D…</div><div class="badge3d">3D</div>';
+    emplacement.appendChild(vue3d.boite);
+    var boite = vue3d.boite;
+    chargerGoogle(r.cleMaps).then(function () {
+      return Promise.all([google.maps.importLibrary('maps3d'), positionMaison(r)]);
+    }).then(function (res) {
+      var Map3DElement = res[0].Map3DElement, pos = res[1];
+      // Metz est à environ 200 m d'altitude : la caméra vise le toit de la maison.
+      var camera = { center: { lat: pos.lat, lng: pos.lng, altitude: 205 }, range: 260, tilt: 62, heading: 0 };
+      var carte = new Map3DElement({ center: camera.center, range: camera.range, tilt: camera.tilt, heading: camera.heading, mode: 'SATELLITE' });
+      try { carte.defaultUIHidden = true; } catch (e) {}
+      try { carte.defaultUIDisabled = true; } catch (e) {}
+      var attente = boite.querySelector('.attente3d'); if (attente) attente.remove();
+      boite.insertBefore(carte, boite.firstChild);
+      vue3d.carte = carte;
+      // Tour lent et sans fin autour de la maison (un tour = 40 s).
+      function tourner() { carte.flyCameraAround({ camera: camera, durationMillis: 40000, repeatCount: 1 }); }
+      carte.addEventListener('gmp-animationend', tourner);
+      setTimeout(tourner, 600);
+    }).catch(function (e) {
+      vue3d.boite = null;
+      vue3dEchec(e && /refusée/.test(e.message) ? '' : 'Vue 3D indisponible : ' + ((e && e.message) || 'erreur'));
+    });
+  }
+
   function vueAccueil() {
     var r = D.reglages, mois = moisCourant(0), total = totalMois(mois), avant = totalMois(moisCourant(-1));
     var energieMois = ENERGIES.reduce(function (s, e) { return s + (consoParMois(e.id)[mois] || 0) * prix(e); }, 0);
@@ -356,7 +430,7 @@
     el('vueAccueil').innerHTML =
       '<div class="haut"><p class="bonjour">Bonjour' + (r.prenom ? ' ' + h(r.prenom) : '') + '</p>' +
       '<button class="rond" type="button" id="btnReglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>' +
-      '<div class="carte maisonCarte">' + MAISON_SVG +
+      '<div class="carte maisonCarte">' + (vue3dPossible() ? '<div id="emplacement3d"></div>' : MAISON_SVG.replace('class="maisonDessin"', 'class="maisonDessin flotte"')) +
       '<div class="etiquette">Résidence principale</div>' +
       '<div class="maisonNom"><div><b>' + h(r.nom || 'Metz') + '</b>' + (r.adresse ? '<div class="adresse">' + h(r.adresse) + '</div>' : '') + '</div>' +
       (r.lienDrive ? '<a class="pilule" href="' + h(r.lienDrive) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Drive ›</a>' : '') + '</div></div>' +
@@ -372,6 +446,7 @@
       '<h2>Dernières dépenses</h2>' +
       (dernieres.length ? '<div class="liste">' + dernieres.map(ligneDepense).join('') + '</div>' : '<div class="vide">Aucune dépense enregistrée.<br>Touchez <b>+</b> pour en ajouter une.</div>');
     el('btnReglages').onclick = function () { aller('Reglages'); };
+    if (el('emplacement3d')) placerVue3d(el('emplacement3d'));
   }
 
   function vueDepenses() {
@@ -464,6 +539,8 @@
       '<div class="haut"><h1 style="margin:0">Réglages</h1><button class="rond" type="button" id="btnRetour" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
       '<div class="carte">' + champ('prenom', 'Votre prénom (pour « Bonjour »)') + champ('nom', 'Nom de la maison') + champ('adresse', 'Adresse', 'text', 'rue, code postal, Metz') +
       champ('lienDrive', 'Lien du dossier Google Drive (factures, documents)', 'url', 'https://drive.google.com/…') + '</div>' +
+      '<h2>Vue 3D de la maison</h2><div class="carte">' + champ('cleMaps', 'Clé Google Maps', 'text', 'AIza…') +
+      '<p class="petit" style="margin:4px 2px 0">Avec la clé et l\'adresse, l\'accueil montre la maison en 3D (Google Maps) qui tourne doucement.</p></div>' +
       '<h2>Prix de l\'énergie</h2><div class="carte"><div class="duo">' + champ('prixElec', 'Électricité (€/kWh)', 'number') + champ('prixGaz', 'Gaz (€/kWh)', 'number') + '</div>' + champ('prixEau', 'Eau (€/m³)', 'number') + '</div>' +
       '<div class="actions" style="margin-top:18px"><button type="button" class="btn principal" id="btnSauver">Enregistrer</button></div>' +
       '<h2>Données</h2><div class="liste">' +
@@ -473,9 +550,12 @@
       '<p class="synchro">Maison · données dans le Google Drive de djephx57</p>';
     el('btnRetour').onclick = function () { aller('Accueil'); };
     el('btnSauver').onclick = function () {
-      var v = {}; ['prenom', 'nom', 'adresse', 'lienDrive', 'prixElec', 'prixGaz', 'prixEau'].forEach(function (k) { v[k] = el('rg_' + k).value.trim(); });
+      var v = {}; ['prenom', 'nom', 'adresse', 'lienDrive', 'prixElec', 'prixGaz', 'prixEau', 'cleMaps'].forEach(function (k) { v[k] = el('rg_' + k).value.trim(); });
+      if (v.adresse !== (r.adresse || '')) { v.lat = ''; v.lng = ''; }   // nouvelle adresse : position recalculée
+      vue3d.echec = false;
+      var nouvelleCle = chargerGoogle.cle && v.cleMaps !== chargerGoogle.cle;   // Google ne peut changer de clé qu'en rechargeant la page
       if (v.lienDrive && !/^https:\/\//.test(v.lienDrive)) { message('Le lien doit commencer par https://'); return; }
-      attente(true); appel('majReglages', [v]).then(function (d) { attente(false); recevoir(d); message('Réglages enregistrés'); }).catch(function (e) { attente(false); message(e.message); });
+      attente(true); appel('majReglages', [v]).then(function (d) { attente(false); recevoir(d); message('Réglages enregistrés'); if (nouvelleCle) setTimeout(function () { location.reload(); }, 800); }).catch(function (e) { attente(false); message(e.message); });
     };
     el('btnActualiser').onclick = function () { message('Actualisation…'); charger(); };
     el('btnDeconnexion').onclick = function () { if (confirm('Se déconnecter de l\'appli Maison sur cet appareil ?')) { ecrire(K_JETON, null); ecrire(K_DONNEES, null); location.reload(); } };

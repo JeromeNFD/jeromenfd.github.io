@@ -3,24 +3,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appli RH</title>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbw-mZbAEJK0Z1SMJJkRZdgl-MWJhrs_09Oau2fRFEzNDaDIJzPahoyjmE38ZLLEpGH7cw/exec">
+<title>Appli RH</title>
+<link rel="manifest" href="/appli-rh/manifest.json">
+<link rel="icon" type="image/png" href="/appli-rh/icone-192.png">
+<link rel="apple-touch-icon" href="/appli-rh/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Appli RH">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f172a">
 <style>
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-         background:#0f172a; color:#e2e8f0; font-family:Inter, system-ui, -apple-system, sans-serif; }
-  a { display:inline-block; margin-top:14px; padding:12px 22px; border-radius:12px;
-      background:#4f46e5; color:#fff; text-decoration:none; font-weight:600; }
-  div { text-align:center; padding:24px; }
+  html, body { margin:0; min-height:100%; background:#0f172a; }
+  body { min-height:100vh; display:flex; align-items:center; justify-content:center;
+         font-family:Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color:#e2e8f0; }
+  .carte { text-align:center; padding:28px 24px; max-width:360px; }
+  .logo { width:132px; height:132px; border-radius:30px; background:#fff; display:block; margin:0 auto 22px;
+          box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  h1 { font-size:22px; margin:0 0 6px; font-weight:700; }
+  p { margin:0 0 22px; font-size:15px; opacity:.75; line-height:1.45; }
+  button { border:0; cursor:pointer; padding:14px 26px; border-radius:12px; background:#4f46e5; color:#fff;
+           font:600 17px Inter, system-ui, -apple-system, sans-serif; }
+  .roue { width:34px; height:34px; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:#818cf8;
+          margin:4px auto 0; animation:tour .8s linear infinite; }
+  @keyframes tour { to { transform:rotate(360deg); } }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<div>
-  <p>Ouverture de l'Appli RH…</p>
-  <a href="https://script.google.com/macros/s/AKfycbw-mZbAEJK0Z1SMJJkRZdgl-MWJhrs_09Oau2fRFEzNDaDIJzPahoyjmE38ZLLEpGH7cw/exec">Ouvrir l'appli</a>
+<div class="carte">
+  <img class="logo" src="/appli-rh/icone-512.png" alt="NFD Holding">
+  <div id="chargement">
+    <h1>Appli RH</h1>
+    <div class="roue"></div>
+  </div>
+  <div id="connexion" hidden>
+    <h1>Appli RH</h1>
+    <p>Connectez-vous avec votre compte Google autorisé.</p>
+    <button type="button" id="btnConnexion">Se connecter avec Google</button>
+  </div>
+  <div id="panne" hidden>
+    <h1>Appli RH</h1>
+    <p id="panneTexte">Connexion impossible pour le moment.</p>
+    <button type="button" id="btnReessayer">Réessayer</button>
+  </div>
 </div>
 <script>
-  location.replace('https://script.google.com/macros/s/AKfycbw-mZbAEJK0Z1SMJJkRZdgl-MWJhrs_09Oau2fRFEzNDaDIJzPahoyjmE38ZLLEpGH7cw/exec');
+(function () {
+  // Appli Google habituelle : sert aussi de page de connexion (elle sait quel compte Google est connecté).
+  var APPLI_GOOGLE = 'https://script.google.com/macros/s/AKfycbw-mZbAEJK0Z1SMJJkRZdgl-MWJhrs_09Oau2fRFEzNDaDIJzPahoyjmE38ZLLEpGH7cw/exec';
+  // « Coffre » : projet Google qui lit et écrit les fichiers pour cette appli.
+  var SERVEUR = 'A_REMPLIR';
+  var K_JETON = 'nfdJeton', K_PAGE = 'nfdPage', K_ORDRE = 'nfdOrdreInitial';
+
+  // Tant que le coffre n'est pas prêt, on ouvre l'appli Google comme avant.
+  if (SERVEUR.indexOf('https://') !== 0) { location.replace(APPLI_GOOGLE); return; }
+
+  function el(id) { return document.getElementById(id); }
+  function montrer(id) { ['chargement', 'connexion', 'panne'].forEach(function (x) { el(x).hidden = x !== id; }); }
+  function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ecrire(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  // Retour de la page de connexion : le jeton arrive dans l'adresse, on le range puis on l'efface de l'adresse.
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('jeton')) {
+    ecrire(K_JETON, h.get('jeton'));
+    if (h.get('ordre')) ecrire(K_ORDRE, h.get('ordre'));
+    history.replaceState(null, '', location.pathname);
+  }
+
+  el('btnConnexion').onclick = function () { location.href = APPLI_GOOGLE + '?connexion=1'; };
+  el('btnReessayer').onclick = function () { location.reload(); };
+
+  function appel(fn, args) {
+    return fetch(SERVEUR, { method: 'POST', body: JSON.stringify({ jeton: lire(K_JETON), fn: fn, args: args || [] }) })
+      .then(function (r) { return r.json(); });
+  }
+
+  // Remplace google.script.run (Apps Script) par des appels au coffre : Index.html marche sans changement.
+  function cale(cle) {
+    return '<script>(function(){' +
+      'var S=' + JSON.stringify(SERVEUR) + ',K=' + JSON.stringify(K_JETON) + ';' +
+      'window.CLE_UTIL=' + JSON.stringify(cle) + ';' +
+      'function jeton(){try{return localStorage.getItem(K);}catch(e){return null;}}' +
+      'function appel(fn,args,ok,ko,uo){' +
+        'fetch(S,{method:"POST",body:JSON.stringify({jeton:jeton(),fn:fn,args:args})})' +
+        '.then(function(r){return r.json();})' +
+        '.then(function(d){' +
+          'if(d.connexion){try{localStorage.removeItem(K);}catch(e){}location.reload();return;}' +
+          'if(d.erreur){var er=new Error(d.erreur);if(ko)ko(er,uo);else console.error(er);return;}' +
+          'if(ok)ok(d.resultat,uo);' +
+        '})' +
+        '.catch(function(e){var er=new Error("Connexion impossible. Vérifiez internet puis réessayez.");if(ko)ko(er,uo);else console.error(e);});' +
+      '}' +
+      'function run(ok,ko,uo){return new Proxy({},{get:function(_,k){' +
+        'if(k==="withSuccessHandler")return function(f){return run(f,ko,uo);};' +
+        'if(k==="withFailureHandler")return function(f){return run(ok,f,uo);};' +
+        'if(k==="withUserObject")return function(o){return run(ok,ko,o);};' +
+        'if(typeof k!=="string")return undefined;' +
+        'return function(){appel(k,Array.prototype.slice.call(arguments).map(function(a){return a===undefined?null:a;}),ok,ko,uo);};' +
+      '}});}' +
+      'window.google={script:{run:run(null,null,undefined),host:{close:function(){}}}};' +
+    '})();<\/script>';
+  }
+
+  var ENTETE =
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<link rel="manifest" href="/appli-rh/manifest.json">' +
+    '<link rel="icon" type="image/png" href="/appli-rh/icone-192.png">' +
+    '<link rel="apple-touch-icon" href="/appli-rh/icone-180.png">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes">' +
+    '<meta name="mobile-web-app-capable" content="yes">' +
+    '<meta name="apple-mobile-web-app-title" content="Appli RH">' +
+    '<meta name="apple-mobile-web-app-status-bar-style" content="default">' +
+    '<meta name="theme-color" content="#0f172a">' +
+    '<title>Appli RH</title>';
+
+  function afficher(html, cle) {
+    var page = html.replace(/<head[^>]*>/i, function (m) { return m + ENTETE + cale(cle); });
+    document.open();
+    document.write(page);
+    document.close();
+  }
+
+  function demarrer() {
+    if (!lire(K_JETON)) { montrer('connexion'); return; }
+    montrer('chargement');
+    var memo = null;
+    try { memo = JSON.parse(lire(K_PAGE) || 'null'); } catch (e) {}
+    var ordre = lire(K_ORDRE);
+    var avant = ordre
+      ? appel('__ordreInitial', [ordre]).then(function () { ecrire(K_ORDRE, null); }, function () {})
+      : Promise.resolve();
+    avant.then(function () { return appel('__page', [memo && memo.empreinte || '']); })
+      .then(function (d) {
+        if (d.connexion) { ecrire(K_JETON, null); montrer('connexion'); return; }
+        if (d.erreur) throw new Error(d.erreur);
+        var r = d.resultat, html = r.html || (memo && memo.empreinte === r.empreinte ? memo.html : '');
+        if (!html) throw new Error('Page de l\'appli introuvable.');
+        if (r.html) ecrire(K_PAGE, JSON.stringify({ empreinte: r.empreinte, html: r.html }));
+        afficher(html, r.cle);
+      })
+      .catch(function (e) {
+        el('panneTexte').textContent = (e && e.message) || 'Connexion impossible pour le moment.';
+        montrer('panne');
+      });
+  }
+  demarrer();
+})();
 </script>
 </body>
 </html>

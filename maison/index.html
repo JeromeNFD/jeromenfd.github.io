@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Maison</title>
+<link rel="manifest" href="/maison/manifest.json">
+<link rel="icon" type="image/png" href="/maison/icone-192.png">
+<link rel="apple-touch-icon" href="/maison/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maison">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eceef3">
+<style>
+  :root {
+    --fond:#eceef3; --carte:#f3f4f8; --texte:#1f2937; --doux:#6b7280; --trait:#e2e5ec;
+    --ombre:9px 9px 20px #d3d7df, -9px -9px 20px #ffffff;
+    --ombre-petite:5px 5px 12px #d6d9e1, -5px -5px 12px #ffffff;
+    --creux:inset 4px 4px 9px #d6d9e1, inset -4px -4px 9px #ffffff;
+    --jaune:#f5c518; --vert:#16a34a; --rouge:#e11d48; --orange:#d97706; --bleu:#2563eb;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--fond); color:var(--texte);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif; }
+  body { min-height:100vh; padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  [hidden] { display:none !important; }
+  .page { max-width:560px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 18px 20px; }
+
+  /* En-têtes */
+  .haut { display:flex; align-items:center; justify-content:space-between; margin:6px 2px 16px; }
+  .bonjour { font-size:30px; font-weight:800; letter-spacing:-.5px; margin:0; }
+  h1 { font-size:32px; font-weight:800; letter-spacing:-.6px; margin:4px 2px 4px; }
+  .sous { color:var(--doux); font-size:15px; margin:0 2px 14px; }
+  h2 { font-size:20px; font-weight:800; margin:26px 4px 12px; letter-spacing:-.2px; }
+  .rond { width:44px; height:44px; border-radius:50%; border:0; background:var(--carte); box-shadow:var(--ombre-petite);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .rond svg { width:22px; height:22px; stroke:#4b5563; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* Cartes */
+  .carte { background:var(--carte); border-radius:26px; box-shadow:var(--ombre); padding:18px; }
+  .maisonCarte { padding:16px 18px 18px; }
+  .maisonDessin { display:block; width:100%; max-width:380px; margin:0 auto 6px; }
+  .etiquette { font-size:12px; letter-spacing:2px; font-weight:700; color:#6b7280; text-transform:uppercase; margin:8px 0 2px; }
+  .maisonNom { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+  .maisonNom b { font-size:26px; font-weight:800; }
+  .adresse { color:var(--doux); font-size:14px; margin-top:2px; }
+  .pilule { border:0; border-radius:16px; padding:10px 16px; background:var(--carte); box-shadow:var(--ombre-petite);
+    font-weight:600; font-size:15px; cursor:pointer; white-space:nowrap; }
+  .pilule.actif { box-shadow:var(--creux); }
+  .grand { font-size:44px; font-weight:800; letter-spacing:-1px; margin:6px 0 4px; }
+  .petit { font-size:13px; color:var(--doux); }
+  .tuiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:16px; }
+  .tuiles.deux { grid-template-columns:repeat(2, 1fr); }
+  .tuile { background:var(--carte); border-radius:22px; box-shadow:var(--ombre-petite); padding:13px 14px; min-height:84px; cursor:pointer; }
+  .tuile .t { font-size:13px; color:var(--doux); line-height:1.3; }
+  .tuile .v { font-size:22px; font-weight:800; margin-top:6px; }
+  .vert { color:var(--vert); } .rouge { color:var(--rouge); } .orange { color:var(--orange); } .bleu { color:var(--bleu); }
+
+  /* Listes */
+  .liste { display:flex; flex-direction:column; gap:12px; }
+  .ligne { display:flex; align-items:center; gap:12px; background:var(--carte); border-radius:22px; box-shadow:var(--ombre-petite);
+    padding:12px 14px; cursor:pointer; }
+  .ligne .milieu { flex:1; min-width:0; }
+  .ligne .titre { font-weight:650; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ligne .detail { color:var(--doux); font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ligne .droite { font-weight:700; white-space:nowrap; text-align:right; }
+  .date { width:48px; min-width:48px; height:52px; border-radius:14px; background:#fff; box-shadow:var(--ombre-petite);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+  .date .m { font-size:11px; font-weight:800; color:var(--rouge); text-transform:uppercase; }
+  .date .j { font-size:20px; font-weight:800; color:var(--rouge); margin-top:3px; }
+  .date.ok .m, .date.ok .j { color:#4b5563; }
+  .ico { width:42px; min-width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .badge { font-size:12px; font-weight:700; padding:4px 9px; border-radius:10px; white-space:nowrap; }
+  .badge.retard { color:var(--rouge); background:#ffe4ea; }
+  .badge.bientot { color:var(--orange); background:#fef3c7; }
+  .badge.fait { color:var(--vert); background:#dcfce7; }
+  .vide { text-align:center; color:var(--doux); padding:22px 10px; background:var(--carte); border-radius:22px; box-shadow:var(--creux); }
+
+  /* Sélecteurs */
+  .segments { display:flex; gap:10px; overflow-x:auto; padding:6px 4px 12px; margin:0 -4px; scrollbar-width:none; }
+  .segments::-webkit-scrollbar { display:none; }
+  .annees { display:flex; justify-content:center; gap:4px; margin:4px auto 14px; padding:5px; border-radius:20px; box-shadow:var(--creux); width:max-content; }
+  .annees button { border:0; background:none; padding:8px 14px; border-radius:15px; font-size:15px; color:var(--doux); cursor:pointer; }
+  .annees button.actif { background:var(--carte); box-shadow:var(--ombre-petite); color:var(--texte); font-weight:700; }
+
+  /* Barres et graphique */
+  .barres { display:flex; flex-direction:column; gap:12px; }
+  .barre .haut2 { display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px; }
+  .barre .rail { height:10px; border-radius:6px; box-shadow:var(--creux); overflow:hidden; }
+  .barre .rail i { display:block; height:100%; border-radius:6px; }
+  .graph { width:100%; height:170px; display:block; }
+
+  /* Barre du bas */
+  nav { position:fixed; left:0; right:0; bottom:0; background:rgba(243,244,248,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-top:1px solid #e5e7eb; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); z-index:20; }
+  nav .dedans { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(5, 1fr); align-items:end; }
+  nav button { border:0; background:none; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:12px; color:#8a909c; cursor:pointer; padding:4px 0; }
+  nav button svg { width:25px; height:25px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  nav button.actif { color:var(--texte); font-weight:700; }
+  nav .plus { width:60px; height:60px; border-radius:50%; background:var(--jaune); color:#1f2937; margin:-30px auto 0;
+    box-shadow:0 10px 22px rgba(245,197,24,.45), 0 2px 0 #fff inset; justify-content:center; }
+  nav .plus svg { width:28px; height:28px; stroke-width:2.2; }
+
+  /* Fenêtre du bas (formulaires) */
+  .voile { position:fixed; inset:0; background:rgba(17,24,39,.35); z-index:40; display:flex; align-items:flex-end; justify-content:center; }
+  .feuille { width:100%; max-width:560px; background:var(--fond); border-radius:28px 28px 0 0; padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+    max-height:92vh; overflow-y:auto; animation:monte .22s ease-out; }
+  @keyframes monte { from { transform:translateY(40px); opacity:.4; } }
+  .poignee { width:42px; height:5px; border-radius:3px; background:#cfd3db; margin:4px auto 12px; }
+  .feuille h3 { font-size:22px; font-weight:800; margin:4px 2px 14px; }
+  .champ { margin-bottom:13px; }
+  .champ label { display:block; font-size:13px; color:var(--doux); margin:0 4px 6px; }
+  .champ input, .champ select, .champ textarea { width:100%; border:0; border-radius:16px; padding:13px 14px; background:var(--fond);
+    box-shadow:var(--creux); outline:none; font-size:16px; }
+  .champ textarea { min-height:70px; resize:vertical; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .actions { display:flex; gap:12px; margin-top:6px; }
+  .btn { flex:1; border:0; border-radius:18px; padding:15px; font-weight:700; font-size:16px; cursor:pointer; background:var(--carte); box-shadow:var(--ombre-petite); }
+  .btn.principal { background:var(--jaune); box-shadow:0 8px 18px rgba(245,197,24,.35); }
+  .btn.danger { color:var(--rouge); }
+  .choix { display:grid; gap:12px; }
+  .choix .ligne .ico { font-size:22px; }
+  .puces { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+  .puces button { border:0; border-radius:14px; padding:8px 12px; background:var(--carte); box-shadow:var(--ombre-petite); font-size:14px; cursor:pointer; }
+
+  /* Écran de connexion / chargement */
+  .accueilVide { min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:30px; }
+  .accueilVide img { width:120px; height:120px; border-radius:28px; box-shadow:var(--ombre); margin-bottom:22px; }
+  .accueilVide p { color:var(--doux); margin:6px 0 24px; }
+  .roue { width:34px; height:34px; border-radius:50%; border:3px solid #d7dbe3; border-top-color:var(--jaune); margin:6px auto; animation:tour .8s linear infinite; }
+  @keyframes tour { to { transform:rotate(360deg); } }
+  .message { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(100px + env(safe-area-inset-bottom)); background:#111827; color:#fff;
+    padding:11px 16px; border-radius:14px; font-size:14px; z-index:60; max-width:90%; text-align:center; }
+  .synchro { font-size:12px; color:var(--doux); text-align:center; margin-top:22px; }
+</style>
+</head>
+<body>
+
+<div id="ecranConnexion" class="accueilVide" hidden>
+  <div>
+    <img src="/maison/icone-512.png" alt="">
+    <h1>Maison</h1>
+    <p>Connectez-vous avec votre compte Google autorisé.</p>
+    <button class="btn principal" id="btnConnexion" type="button" style="padding:15px 28px">Se connecter avec Google</button>
+  </div>
+</div>
+<div id="ecranChargement" class="accueilVide" hidden>
+  <div><img src="/maison/icone-512.png" alt=""><div class="roue"></div></div>
+</div>
+
+<main id="appli" hidden>
+  <section class="page" id="vueAccueil"></section>
+  <section class="page" id="vueDepenses" hidden></section>
+  <section class="page" id="vueEnergie" hidden></section>
+  <section class="page" id="vueEcheances" hidden></section>
+  <section class="page" id="vueReglages" hidden></section>
+</main>
+
+<nav id="barre" hidden>
+  <div class="dedans">
+    <button type="button" data-vue="Accueil"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Accueil</button>
+    <button type="button" data-vue="Depenses"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>Dépenses</button>
+    <button type="button" class="plus" id="btnPlus" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" data-vue="Energie"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Énergie</button>
+    <button type="button" data-vue="Echeances"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Échéances</button>
+  </div>
+</nav>
+
+<div id="fenetre" class="voile" hidden><div class="feuille" id="feuille"></div></div>
+<div id="message" class="message" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  // ---- Adresses des deux projets Google (compte djephx57) ----
+  var CONNEXION = 'https://script.google.com/macros/s/AKfycby_lglLkV8ycHPrI68CLEHWfZwgtLZldxgy2diNtt2DYuH4csitHtstnxHcfBN3bDOx/exec';
+  var SERVEUR = 'https://script.google.com/macros/s/AKfycbwKBUaIgl9SB-Law9vEvobqbCq1VeddwHHMadYpzigK6CwSHiJXNMJdbcFQ8I-ISk1y/exec';
+  var K_JETON = 'maisonJeton', K_DONNEES = 'maisonDonnees';
+
+  var CATEGORIES = [
+    { id:'credit', nom:'Crédit immobilier', ico:'🏦', coul:'#6366f1' },
+    { id:'electricite', nom:'Électricité', ico:'⚡', coul:'#f59e0b' },
+    { id:'gaz', nom:'Gaz / chauffage', ico:'🔥', coul:'#ef4444' },
+    { id:'eau', nom:'Eau', ico:'💧', coul:'#0ea5e9' },
+    { id:'assurance', nom:'Assurance habitation', ico:'🛡️', coul:'#8b5cf6' },
+    { id:'impots', nom:'Taxe foncière / impôts', ico:'🏛️', coul:'#64748b' },
+    { id:'internet', nom:'Internet & téléphone', ico:'📶', coul:'#14b8a6' },
+    { id:'travaux', nom:'Travaux', ico:'🧱', coul:'#d97706' },
+    { id:'entretien', nom:'Entretien & réparations', ico:'🔧', coul:'#0d9488' },
+    { id:'equipement', nom:'Équipement & meubles', ico:'🛋️', coul:'#ec4899' },
+    { id:'jardin', nom:'Jardin', ico:'🌳', coul:'#22c55e' },
+    { id:'autre', nom:'Autres', ico:'📦', coul:'#9ca3af' }
+  ];
+  var ENERGIES = [
+    { id:'elec', nom:'Électricité', unite:'kWh', ico:'⚡', coul:'#f59e0b', prix:'prixElec', cat:'electricite' },
+    { id:'gaz', nom:'Gaz', unite:'kWh', ico:'🔥', coul:'#ef4444', prix:'prixGaz', cat:'gaz' },
+    { id:'eau', nom:'Eau', unite:'m³', ico:'💧', coul:'#0ea5e9', prix:'prixEau', cat:'eau' }
+  ];
+  var REPETITIONS = [['aucune','Une seule fois'],['mensuelle','Tous les mois'],['trimestrielle','Tous les 3 mois'],['semestrielle','Tous les 6 mois'],['annuelle','Tous les ans'],['2ans','Tous les 2 ans']];
+  var SUGGESTIONS = [
+    ['Entretien chaudière','entretien','annuelle'], ['Ramonage','entretien','annuelle'], ['Nettoyage VMC','entretien','semestrielle'],
+    ['Test détecteur de fumée','entretien','semestrielle'], ['Purge des radiateurs','entretien','annuelle'], ['Nettoyage gouttières','entretien','annuelle'],
+    ['Renouvellement assurance habitation','echeance','annuelle'], ['Taxe foncière','echeance','annuelle'], ['Fin de garantie','echeance','aucune']
+  ];
+  var MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+
+  var D = null;                 // données : depenses, releves, echeances, reglages, url
+  var vue = 'Accueil', anneeDep = new Date().getFullYear(), energieChoisie = 'elec', filtreEch = 'avenir';
+
+  // ---------- Outils ----------
+  function el(id) { return document.getElementById(id); }
+  function h(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ecrire(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function euros(n, dec) { n = Number(n) || 0; return n.toLocaleString('fr-FR', { minimumFractionDigits: dec === 0 ? 0 : 2, maximumFractionDigits: dec === 0 ? 0 : 2 }) + ' €'; }
+  function nombre(n, d) { return (Number(n) || 0).toLocaleString('fr-FR', { maximumFractionDigits: d == null ? 0 : d }); }
+  function aujourdhui() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dateObj(s) { return new Date(s + 'T12:00:00'); }
+  function dateLongue(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return ''; var d = dateObj(s); return d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear(); }
+  function joursAvant(s) { return Math.round((dateObj(s) - dateObj(aujourdhui())) / 86400000); }
+  function categorie(id) { return CATEGORIES.filter(function (c) { return c.id === id; })[0] || CATEGORIES[CATEGORIES.length - 1]; }
+  function energie(id) { return ENERGIES.filter(function (e) { return e.id === id; })[0] || ENERGIES[0]; }
+  function prix(e) { var p = Number(String(D.reglages[e.prix] || '').replace(',', '.')); return isFinite(p) ? p : 0; }
+  function message(t) { var m = el('message'); m.textContent = t; m.hidden = false; clearTimeout(message.t); message.t = setTimeout(function () { m.hidden = true; }, 2600); }
+
+  // ---------- Serveur ----------
+  function appel(fn, args) {
+    return fetch(SERVEUR, { method: 'POST', body: JSON.stringify({ jeton: lire(K_JETON), fn: fn, args: args || [] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.connexion) { ecrire(K_JETON, null); montrerConnexion(); throw new Error('Reconnectez-vous.'); }
+        if (d.erreur) throw new Error(d.erreur);
+        return d.resultat;
+      });
+  }
+  function recevoir(d) { D = d; ecrire(K_DONNEES, JSON.stringify(d)); dessiner(); }
+  function ecrireServeur(fn, args, texte) {
+    attente(true);
+    return appel(fn, args).then(function (d) { attente(false); fermer(); recevoir(d); if (texte) message(texte); })
+      .catch(function (e) { attente(false); message(e.message || 'Erreur'); });
+  }
+  var enAttente = false;
+  function attente(oui) { enAttente = oui; document.querySelectorAll('.feuille .btn').forEach(function (b) { b.disabled = oui; b.style.opacity = oui ? .55 : 1; }); }
+
+  // ---------- Calculs ----------
+  function depensesAnnee(a) { return D.depenses.filter(function (x) { return String(x.date).slice(0, 4) === String(a); }); }
+  function totalMois(ym) { return D.depenses.filter(function (x) { return String(x.date).slice(0, 7) === ym; }).reduce(function (s, x) { return s + (Number(x.montant) || 0); }, 0); }
+  function moisCourant(dec) { var d = new Date(); d.setMonth(d.getMonth() + (dec || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  // Consommation par mois (clé AAAA-MM), répartie au jour près entre deux relevés.
+  function consoParMois(eid) {
+    var r = D.releves.filter(function (x) { return x.energie === eid && x.index != null && /^\d{4}-\d{2}-\d{2}$/.test(x.date); })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var res = {};
+    for (var i = 1; i < r.length; i++) {
+      var d0 = dateObj(r[i - 1].date), d1 = dateObj(r[i].date), delta = r[i].index - r[i - 1].index;
+      var jours = Math.round((d1 - d0) / 86400000);
+      if (jours <= 0 || delta < 0) continue;
+      var parJour = delta / jours;
+      for (var j = 0; j < jours; j++) {
+        var d = new Date(d0.getTime() + j * 86400000);
+        var k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+        res[k] = (res[k] || 0) + parJour;
+      }
+    }
+    return res;
+  }
+  function relevesDe(eid) { return D.releves.filter(function (x) { return x.energie === eid; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }); }
+  function echeancesTriees() {
+    return D.echeances.slice().sort(function (a, b) { return (a.date || '9') < (b.date || '9') ? -1 : 1; });
+  }
+  function etatEch(x) {
+    if (x.fait) return { cls:'fait', t:'Fait' };
+    if (!x.date) return null;
+    var j = joursAvant(x.date);
+    if (j < 0) return { cls:'retard', t:'En retard' };
+    if (j <= 30) return { cls:'bientot', t: j === 0 ? "Aujourd'hui" : 'Dans ' + j + ' j' };
+    return null;
+  }
+
+  // ---------- Dessin de la maison (illustration) ----------
+  var MAISON_SVG =
+    '<svg class="maisonDessin" viewBox="0 0 400 250" aria-hidden="true">' +
+    '<ellipse cx="200" cy="205" rx="178" ry="38" fill="#e3e7ee"/>' +
+    '<ellipse cx="200" cy="200" rx="172" ry="34" fill="#dbeee3"/>' +
+    '<ellipse cx="200" cy="198" rx="164" ry="30" fill="#e8f5ec"/>' +
+    // arbres
+    '<rect x="62" y="150" width="4" height="34" fill="#8b6b4a"/><circle cx="64" cy="140" r="20" fill="#7cc8a0"/><circle cx="58" cy="134" r="9" fill="#9bd9b6"/>' +
+    '<rect x="334" y="152" width="4" height="32" fill="#8b6b4a"/><circle cx="336" cy="142" r="18" fill="#7cc8a0"/><circle cx="331" cy="137" r="8" fill="#9bd9b6"/>' +
+    '<circle cx="318" cy="186" r="9" fill="#8fd1ad"/><circle cx="92" cy="190" r="6" fill="#8fd1ad"/><circle cx="300" cy="194" r="5" fill="#8fd1ad"/>' +
+    // corps principal (face + côté)
+    '<polygon points="110,110 250,110 250,192 110,192" fill="#ead9bd"/>' +
+    '<polygon points="250,110 300,92 300,174 250,192" fill="#d5c09f"/>' +
+    // toit
+    '<polygon points="100,112 180,62 260,112" fill="#f07c2c"/>' +
+    '<polygon points="180,62 232,44 310,94 260,112" fill="#e0661c"/>' +
+    '<polygon points="100,112 260,112 262,118 98,118" fill="#c9561a"/>' +
+    // cheminée
+    '<polygon points="214,56 226,52 226,72 214,76" fill="#cdb38f"/><polygon points="226,52 234,55 234,70 226,72" fill="#b89d78"/>' +
+    // fenêtres face
+    '<rect x="126" y="126" width="26" height="24" rx="2" fill="#fff"/><rect x="129" y="129" width="20" height="18" fill="#8fb6d8"/><rect x="138" y="129" width="2" height="18" fill="#fff"/>' +
+    '<rect x="208" y="126" width="26" height="24" rx="2" fill="#fff"/><rect x="211" y="129" width="20" height="18" fill="#8fb6d8"/><rect x="220" y="129" width="2" height="18" fill="#fff"/>' +
+    '<rect x="126" y="160" width="26" height="22" rx="2" fill="#fff"/><rect x="129" y="163" width="20" height="16" fill="#8fb6d8"/>' +
+    '<rect x="120" y="125" width="6" height="26" fill="#f5c518"/><rect x="152" y="125" width="6" height="26" fill="#f5c518"/>' +
+    '<rect x="202" y="125" width="6" height="26" fill="#f5c518"/><rect x="234" y="125" width="6" height="26" fill="#f5c518"/>' +
+    // porte
+    '<rect x="170" y="152" width="26" height="40" rx="12" fill="#fff"/><rect x="174" y="157" width="18" height="35" rx="9" fill="#f5c518"/><circle cx="187" cy="176" r="1.6" fill="#7a5b10"/>' +
+    '<rect x="164" y="190" width="38" height="5" fill="#b8bec8"/>' +
+    // fenêtres côté
+    '<polygon points="262,128 284,120 284,140 262,148" fill="#7fa6c8"/><polygon points="262,160 284,152 284,170 262,178" fill="#7fa6c8"/>' +
+    // garage / annexe
+    '<polygon points="300,130 340,116 340,172 300,186" fill="#e6d4b5"/><polygon points="296,130 318,106 344,116 300,132" fill="#f07c2c"/>' +
+    '<polygon points="308,150 332,142 332,176 308,184" fill="#cfd5de"/>' +
+    '</svg>';
+
+  // ---------- Vues ----------
+  function dessiner() {
+    if (!D) return;
+    ({ Accueil: vueAccueil, Depenses: vueDepenses, Energie: vueEnergie, Echeances: vueEcheances, Reglages: vueReglages })[vue]();
+    document.querySelectorAll('nav [data-vue]').forEach(function (b) { b.classList.toggle('actif', b.getAttribute('data-vue') === vue); });
+  }
+  function aller(v) {
+    vue = v;
+    ['Accueil', 'Depenses', 'Energie', 'Echeances', 'Reglages'].forEach(function (x) { el('vue' + x).hidden = x !== v; });
+    dessiner();
+    window.scrollTo(0, 0);
+  }
+
+  function ligneEcheance(x) {
+    var e = etatEch(x), d = x.date ? dateObj(x.date) : null;
+    return '<div class="ligne" data-ech="' + h(x.id) + '">' +
+      '<div class="date' + (e && e.cls === 'retard' ? '' : ' ok') + '">' + (d ? '<span class="m">' + MOIS[d.getMonth()].replace('.', '') + '</span><span class="j">' + d.getDate() + '</span>' : '<span class="m">—</span>') + '</div>' +
+      '<div class="milieu"><div class="titre">' + h(x.titre) + '</div><div class="detail">' + h(x.type === 'entretien' ? 'Entretien' : 'Échéance') +
+      (x.repetition && x.repetition !== 'aucune' ? ' · ' + h((REPETITIONS.filter(function (r) { return r[0] === x.repetition; })[0] || ['', ''])[1].toLowerCase()) : '') +
+      (x.montant ? ' · ' + euros(x.montant) : '') + '</div></div>' +
+      (e ? '<span class="badge ' + e.cls + '">' + e.t + '</span>' : '') + '</div>';
+  }
+  function ligneDepense(x) {
+    var c = categorie(x.categorie);
+    return '<div class="ligne" data-dep="' + h(x.id) + '">' +
+      '<div class="ico" style="background:' + c.coul + '22">' + c.ico + '</div>' +
+      '<div class="milieu"><div class="titre">' + h(x.libelle || c.nom) + '</div><div class="detail">' + h(c.nom) + ' · ' + h(dateLongue(x.date)) + '</div></div>' +
+      '<div class="droite">' + euros(x.montant) + '</div></div>';
+  }
+
+  function vueAccueil() {
+    var r = D.reglages, mois = moisCourant(0), total = totalMois(mois), avant = totalMois(moisCourant(-1));
+    var energieMois = ENERGIES.reduce(function (s, e) { return s + (consoParMois(e.id)[mois] || 0) * prix(e); }, 0);
+    var aFaire = D.echeances.filter(function (x) { return x.type === 'entretien' && !x.fait && x.date && joursAvant(x.date) <= 30; }).length;
+    var retards = D.echeances.filter(function (x) { return !x.fait && x.date && joursAvant(x.date) < 0; }).length;
+    var prochaines = echeancesTriees().filter(function (x) { return !x.fait && x.date && joursAvant(x.date) <= 60; }).slice(0, 4);
+    var dernieres = D.depenses.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 4);
+    var ecart = avant ? Math.round((total - avant) / avant * 100) : null;
+    el('vueAccueil').innerHTML =
+      '<div class="haut"><p class="bonjour">Bonjour' + (r.prenom ? ' ' + h(r.prenom) : '') + '</p>' +
+      '<button class="rond" type="button" id="btnReglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>' +
+      '<div class="carte maisonCarte">' + MAISON_SVG +
+      '<div class="etiquette">Résidence principale</div>' +
+      '<div class="maisonNom"><div><b>' + h(r.nom || 'Metz') + '</b>' + (r.adresse ? '<div class="adresse">' + h(r.adresse) + '</div>' : '') + '</div>' +
+      (r.lienDrive ? '<a class="pilule" href="' + h(r.lienDrive) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Drive ›</a>' : '') + '</div></div>' +
+      '<div class="carte" style="margin-top:18px"><div class="petit">Dépenses de ' + MOIS[new Date().getMonth()].replace('.', '') + '</div>' +
+      '<div class="grand">' + euros(total) + '</div>' +
+      '<div class="petit">' + (ecart === null ? 'Rien le mois dernier' : (ecart > 0 ? '<span class="rouge">+' + ecart + ' %</span>' : '<span class="vert">' + ecart + ' %</span>') + ' par rapport au mois dernier') + '</div></div>' +
+      '<div class="tuiles">' +
+      '<div class="tuile" data-aller="Energie"><div class="t">Énergie du mois</div><div class="v orange">' + euros(energieMois, 0) + '</div></div>' +
+      '<div class="tuile" data-aller="Echeances"><div class="t">Entretien à faire</div><div class="v ' + (aFaire ? 'orange' : 'vert') + '">' + aFaire + '</div></div>' +
+      '<div class="tuile" data-aller="Echeances"><div class="t">En retard</div><div class="v ' + (retards ? 'rouge' : 'vert') + '">' + retards + '</div></div></div>' +
+      '<h2>Prochaines échéances</h2>' +
+      (prochaines.length ? '<div class="liste">' + prochaines.map(ligneEcheance).join('') + '</div>' : '<div class="vide">Rien de prévu dans les 2 mois.</div>') +
+      '<h2>Dernières dépenses</h2>' +
+      (dernieres.length ? '<div class="liste">' + dernieres.map(ligneDepense).join('') + '</div>' : '<div class="vide">Aucune dépense enregistrée.<br>Touchez <b>+</b> pour en ajouter une.</div>');
+    el('btnReglages').onclick = function () { aller('Reglages'); };
+  }
+
+  function vueDepenses() {
+    var a = anneeDep, liste = depensesAnnee(a).sort(function (x, y) { return x.date < y.date ? 1 : -1; });
+    var total = liste.reduce(function (s, x) { return s + (Number(x.montant) || 0); }, 0);
+    var moisEcoules = a < new Date().getFullYear() ? 12 : a > new Date().getFullYear() ? 1 : new Date().getMonth() + 1;
+    var parCat = {}; liste.forEach(function (x) { parCat[x.categorie] = (parCat[x.categorie] || 0) + (Number(x.montant) || 0); });
+    var cats = Object.keys(parCat).sort(function (x, y) { return parCat[y] - parCat[x]; });
+    var max = cats.length ? parCat[cats[0]] : 1;
+    var parMois = MOIS.map(function (_, i) { return totalMois(a + '-' + ('0' + (i + 1)).slice(-2)); });
+    var groupes = {}; liste.forEach(function (x) { var k = String(x.date).slice(0, 7); (groupes[k] = groupes[k] || []).push(x); });
+    el('vueDepenses').innerHTML =
+      '<h1>Dépenses</h1><p class="sous">' + h(D.reglages.nom || 'Metz') + '</p>' +
+      '<div class="annees"><button type="button" data-annee="' + (a - 1) + '">‹ ' + (a - 1) + '</button><button type="button" class="actif">Année ' + a + '</button><button type="button" data-annee="' + (a + 1) + '">' + (a + 1) + ' ›</button></div>' +
+      '<div class="tuiles deux"><div class="tuile"><div class="t">Total ' + a + '</div><div class="v">' + euros(total) + '</div></div>' +
+      '<div class="tuile"><div class="t">Moyenne par mois</div><div class="v">' + euros(total / moisEcoules) + '</div></div></div>' +
+      '<h2>Par mois</h2><div class="carte">' + graphBarres(parMois, '#f5c518', function (v) { return euros(v, 0); }) + '</div>' +
+      '<h2>Par catégorie</h2>' +
+      (cats.length ? '<div class="carte barres">' + cats.map(function (k) { var c = categorie(k); return '<div class="barre"><div class="haut2"><span>' + c.ico + ' ' + h(c.nom) + '</span><b>' + euros(parCat[k]) + '</b></div><div class="rail"><i style="width:' + Math.max(3, parCat[k] / max * 100) + '%;background:' + c.coul + '"></i></div></div>'; }).join('') + '</div>' : '<div class="vide">Aucune dépense en ' + a + '.</div>') +
+      Object.keys(groupes).map(function (k) {
+        var d = dateObj(k + '-01');
+        return '<h2>' + MOIS[d.getMonth()].replace('.', '') + ' ' + d.getFullYear() + ' <span class="petit" style="font-weight:600">· ' + euros(groupes[k].reduce(function (s, x) { return s + (Number(x.montant) || 0); }, 0)) + '</span></h2><div class="liste">' + groupes[k].map(ligneDepense).join('') + '</div>';
+      }).join('');
+    el('vueDepenses').querySelectorAll('[data-annee]').forEach(function (b) { b.onclick = function () { anneeDep = Number(b.getAttribute('data-annee')); dessiner(); }; });
+  }
+
+  function graphBarres(valeurs, couleur, format) {
+    var max = Math.max.apply(null, valeurs.concat([1])), L = 340, H = 150, pas = L / valeurs.length, larg = pas * 0.58;
+    var s = '<svg class="graph" viewBox="0 0 ' + L + ' ' + (H + 22) + '" preserveAspectRatio="none">';
+    valeurs.forEach(function (v, i) {
+      var hBar = v > 0 ? Math.max(3, v / max * (H - 18)) : 0, x = i * pas + (pas - larg) / 2;
+      s += '<rect x="' + x.toFixed(1) + '" y="' + (H - 18 - hBar + 14).toFixed(1) + '" width="' + larg.toFixed(1) + '" height="' + hBar.toFixed(1) + '" rx="4" fill="' + (i === new Date().getMonth() ? couleur : couleur + '99') + '"><title>' + MOIS[i] + ' : ' + format(v) + '</title></rect>';
+      s += '<text x="' + (i * pas + pas / 2).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="middle" font-size="10" fill="#8a909c">' + MOIS[i].charAt(0).toUpperCase() + '</text>';
+    });
+    var vmax = format(max);
+    return s + '<text x="2" y="10" font-size="10" fill="#8a909c">max ' + h(vmax) + '</text></svg>';
+  }
+
+  function vueEnergie() {
+    var e = energie(energieChoisie), conso = consoParMois(e.id), p = prix(e), an = new Date().getFullYear();
+    var parMois = MOIS.map(function (_, i) { return conso[an + '-' + ('0' + (i + 1)).slice(-2)] || 0; });
+    var rel = relevesDe(e.id), dernier = rel[0];
+    var ce = conso[moisCourant(0)] || 0, prec = conso[moisCourant(-1)] || 0;
+    var totalAn = parMois.reduce(function (s, v) { return s + v; }, 0);
+    var factures = depensesAnnee(an).filter(function (x) { return x.categorie === e.cat; }).reduce(function (s, x) { return s + (Number(x.montant) || 0); }, 0);
+    el('vueEnergie').innerHTML =
+      '<h1>Énergie</h1><p class="sous">Relevés de compteurs et consommation</p>' +
+      '<div class="segments">' + ENERGIES.map(function (x) { return '<button type="button" class="pilule' + (x.id === e.id ? ' actif' : '') + '" data-energie="' + x.id + '">' + x.ico + ' ' + x.nom + '</button>'; }).join('') + '</div>' +
+      '<div class="tuiles deux">' +
+      '<div class="tuile"><div class="t">Ce mois-ci</div><div class="v">' + nombre(ce) + ' ' + e.unite + '</div><div class="petit">≈ ' + euros(ce * p) + '</div></div>' +
+      '<div class="tuile"><div class="t">Mois dernier</div><div class="v">' + nombre(prec) + ' ' + e.unite + '</div><div class="petit">≈ ' + euros(prec * p) + '</div></div>' +
+      '<div class="tuile"><div class="t">Depuis janvier ' + an + '</div><div class="v">' + nombre(totalAn) + ' ' + e.unite + '</div><div class="petit">≈ ' + euros(totalAn * p) + '</div></div>' +
+      '<div class="tuile" data-aller="Depenses"><div class="t">Factures ' + an + '</div><div class="v">' + euros(factures, 0) + '</div><div class="petit">dans Dépenses</div></div></div>' +
+      '<h2>Consommation ' + an + '</h2><div class="carte">' + graphBarres(parMois, e.coul, function (v) { return nombre(v) + ' ' + e.unite; }) +
+      '<div class="petit" style="margin-top:6px">Prix utilisé : ' + nombre(p, 4) + ' € / ' + e.unite + ' (modifiable dans Réglages)</div></div>' +
+      '<h2>Relevés</h2>' +
+      '<button type="button" class="btn principal" id="btnReleve" style="width:100%;margin-bottom:14px">+ Nouveau relevé ' + e.nom.toLowerCase() + '</button>' +
+      (rel.length ? '<div class="liste">' + rel.map(function (x, i) {
+        var suiv = rel[i + 1], delta = suiv ? x.index - suiv.index : null;
+        return '<div class="ligne" data-rel="' + h(x.id) + '"><div class="ico" style="background:' + e.coul + '22">' + e.ico + '</div>' +
+          '<div class="milieu"><div class="titre">' + nombre(x.index, 2) + ' ' + e.unite + '</div><div class="detail">' + h(dateLongue(x.date)) + (x.note ? ' · ' + h(x.note) : '') + '</div></div>' +
+          (delta != null && delta >= 0 ? '<div class="droite">+' + nombre(delta) + '</div>' : '') + '</div>';
+      }).join('') + '</div>' : '<div class="vide">Aucun relevé.<br>Notez l\'index du compteur une fois par mois<br>pour suivre la consommation.</div>') +
+      (dernier ? '' : '');
+    el('vueEnergie').querySelectorAll('[data-energie]').forEach(function (b) { b.onclick = function () { energieChoisie = b.getAttribute('data-energie'); dessiner(); }; });
+    el('btnReleve').onclick = function () { formReleve({ energie: e.id }); };
+  }
+
+  function vueEcheances() {
+    var toutes = echeancesTriees();
+    var liste = toutes.filter(function (x) {
+      if (filtreEch === 'avenir') return !x.fait;
+      if (filtreEch === 'entretien') return x.type === 'entretien';
+      if (filtreEch === 'echeance') return x.type !== 'entretien';
+      return true;
+    });
+    el('vueEcheances').innerHTML =
+      '<h1>Échéances</h1><p class="sous">Contrats, garanties et entretien de la maison</p>' +
+      '<div class="segments">' + [['avenir','À faire'],['entretien','Entretien'],['echeance','Échéances'],['tout','Tout']].map(function (f) { return '<button type="button" class="pilule' + (f[0] === filtreEch ? ' actif' : '') + '" data-filtre="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="btn principal" id="btnEch" style="width:100%;margin-bottom:14px">+ Nouvelle échéance ou entretien</button>' +
+      (liste.length ? '<div class="liste">' + liste.map(ligneEcheance).join('') + '</div>' : '<div class="vide">Rien ici pour le moment.</div>');
+    el('vueEcheances').querySelectorAll('[data-filtre]').forEach(function (b) { b.onclick = function () { filtreEch = b.getAttribute('data-filtre'); dessiner(); }; });
+    el('btnEch').onclick = function () { formEcheance({}); };
+  }
+
+  function vueReglages() {
+    var r = D.reglages;
+    function champ(k, label, type, aide) { return '<div class="champ"><label for="rg_' + k + '">' + label + '</label><input id="rg_' + k + '" type="' + (type || 'text') + '"' + (type === 'number' ? ' step="any" inputmode="decimal"' : '') + ' value="' + h(r[k] || '') + '"' + (aide ? ' placeholder="' + h(aide) + '"' : '') + '></div>'; }
+    el('vueReglages').innerHTML =
+      '<div class="haut"><h1 style="margin:0">Réglages</h1><button class="rond" type="button" id="btnRetour" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
+      '<div class="carte">' + champ('prenom', 'Votre prénom (pour « Bonjour »)') + champ('nom', 'Nom de la maison') + champ('adresse', 'Adresse', 'text', 'rue, code postal, Metz') +
+      champ('lienDrive', 'Lien du dossier Google Drive (factures, documents)', 'url', 'https://drive.google.com/…') + '</div>' +
+      '<h2>Prix de l\'énergie</h2><div class="carte"><div class="duo">' + champ('prixElec', 'Électricité (€/kWh)', 'number') + champ('prixGaz', 'Gaz (€/kWh)', 'number') + '</div>' + champ('prixEau', 'Eau (€/m³)', 'number') + '</div>' +
+      '<div class="actions" style="margin-top:18px"><button type="button" class="btn principal" id="btnSauver">Enregistrer</button></div>' +
+      '<h2>Données</h2><div class="liste">' +
+      (D.url ? '<a class="ligne" href="' + h(D.url) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="ico" style="background:#16a34a22">📊</div><div class="milieu"><div class="titre">Ouvrir le fichier Google Sheets</div><div class="detail">Toutes les données de l\'appli</div></div></a>' : '') +
+      '<div class="ligne" id="btnActualiser"><div class="ico" style="background:#2563eb22">🔄</div><div class="milieu"><div class="titre">Actualiser</div><div class="detail">Recharger les données</div></div></div>' +
+      '<div class="ligne" id="btnDeconnexion"><div class="ico" style="background:#e11d4822">🚪</div><div class="milieu"><div class="titre">Se déconnecter</div><div class="detail">' + h(lire('maisonEmail') || '') + '</div></div></div></div>' +
+      '<p class="synchro">Maison · données dans le Google Drive de djephx57</p>';
+    el('btnRetour').onclick = function () { aller('Accueil'); };
+    el('btnSauver').onclick = function () {
+      var v = {}; ['prenom', 'nom', 'adresse', 'lienDrive', 'prixElec', 'prixGaz', 'prixEau'].forEach(function (k) { v[k] = el('rg_' + k).value.trim(); });
+      if (v.lienDrive && !/^https:\/\//.test(v.lienDrive)) { message('Le lien doit commencer par https://'); return; }
+      attente(true); appel('majReglages', [v]).then(function (d) { attente(false); recevoir(d); message('Réglages enregistrés'); }).catch(function (e) { attente(false); message(e.message); });
+    };
+    el('btnActualiser').onclick = function () { message('Actualisation…'); charger(); };
+    el('btnDeconnexion').onclick = function () { if (confirm('Se déconnecter de l\'appli Maison sur cet appareil ?')) { ecrire(K_JETON, null); ecrire(K_DONNEES, null); location.reload(); } };
+  }
+
+  // ---------- Formulaires ----------
+  function ouvrir(html) { el('feuille').innerHTML = '<div class="poignee"></div>' + html; el('fenetre').hidden = false; document.body.style.overflow = 'hidden'; }
+  function fermer() { el('fenetre').hidden = true; document.body.style.overflow = ''; }
+  el('fenetre').addEventListener('click', function (ev) { if (ev.target === el('fenetre') && !enAttente) fermer(); });
+  function val(id) { var x = el(id); return x ? x.value.trim() : ''; }
+  function nombreSaisi(id) { var v = val(id).replace(/\s/g, '').replace(',', '.'); return v === '' ? null : Number(v); }
+
+  function formPlus() {
+    ouvrir('<h3>Ajouter</h3><div class="choix">' +
+      '<div class="ligne" id="chDep"><div class="ico" style="background:#f5c51833">💶</div><div class="milieu"><div class="titre">Une dépense</div><div class="detail">Facture, achat, crédit, travaux…</div></div></div>' +
+      '<div class="ligne" id="chRel"><div class="ico" style="background:#f59e0b22">⚡</div><div class="milieu"><div class="titre">Un relevé de compteur</div><div class="detail">Électricité, gaz ou eau</div></div></div>' +
+      '<div class="ligne" id="chEch"><div class="ico" style="background:#e11d4822">📅</div><div class="milieu"><div class="titre">Une échéance ou un entretien</div><div class="detail">Garantie, contrat, chaudière, ramonage…</div></div></div></div>');
+    el('chDep').onclick = function () { formDepense({}); };
+    el('chRel').onclick = function () { formReleve({ energie: energieChoisie }); };
+    el('chEch').onclick = function () { formEcheance({}); };
+  }
+
+  function formDepense(x) {
+    var neuf = !x.id;
+    ouvrir('<h3>' + (neuf ? 'Nouvelle dépense' : 'Modifier la dépense') + '</h3>' +
+      '<div class="champ"><label>Montant (€)</label><input id="fMontant" type="text" inputmode="decimal" placeholder="0,00" value="' + (x.montant != null ? h(String(x.montant).replace('.', ',')) : '') + '"></div>' +
+      '<div class="champ"><label>Catégorie</label><select id="fCat">' + CATEGORIES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === (x.categorie || '') ? ' selected' : '') + '>' + c.ico + ' ' + h(c.nom) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="duo"><div class="champ"><label>Date</label><input id="fDate" type="date" value="' + h(x.date || aujourdhui()) + '"></div>' +
+      '<div class="champ"><label>Libellé</label><input id="fLib" type="text" placeholder="ex. Facture EDF" value="' + h(x.libelle || '') + '"></div></div>' +
+      '<div class="champ"><label>Note</label><textarea id="fNote" placeholder="facultatif">' + h(x.note || '') + '</textarea></div>' +
+      '<div class="actions">' + (neuf ? '' : '<button type="button" class="btn danger" id="fSuppr">Supprimer</button>') + '<button type="button" class="btn principal" id="fOk">' + (neuf ? 'Ajouter' : 'Enregistrer') + '</button></div>');
+    if (neuf) setTimeout(function () { el('fMontant').focus(); }, 250);
+    el('fOk').onclick = function () {
+      var m = nombreSaisi('fMontant');
+      if (m === null || !isFinite(m)) { message('Indiquez un montant.'); return; }
+      if (!val('fDate')) { message('Indiquez la date.'); return; }
+      ecrireServeur('enregistrer', ['depenses', { id: x.id || '', date: val('fDate'), categorie: val('fCat'), libelle: val('fLib'), montant: m, note: val('fNote') }], neuf ? 'Dépense ajoutée' : 'Dépense modifiée');
+    };
+    if (!neuf) el('fSuppr').onclick = function () { if (confirm('Supprimer cette dépense ?')) ecrireServeur('supprimer', ['depenses', x.id], 'Dépense supprimée'); };
+  }
+
+  function formReleve(x) {
+    var neuf = !x.id, e = energie(x.energie || 'elec'), der = relevesDe(e.id)[0];
+    ouvrir('<h3>' + (neuf ? 'Nouveau relevé' : 'Modifier le relevé') + '</h3>' +
+      '<div class="champ"><label>Compteur</label><select id="fEn">' + ENERGIES.map(function (z) { return '<option value="' + z.id + '"' + (z.id === e.id ? ' selected' : '') + '>' + z.ico + ' ' + z.nom + ' (' + z.unite + ')</option>'; }).join('') + '</select></div>' +
+      '<div class="duo"><div class="champ"><label>Index du compteur</label><input id="fIndex" type="text" inputmode="decimal" value="' + (x.index != null ? h(String(x.index).replace('.', ',')) : '') + '" placeholder="' + (der && neuf ? 'dernier : ' + h(nombre(der.index, 2)) : '') + '"></div>' +
+      '<div class="champ"><label>Date</label><input id="fDate" type="date" value="' + h(x.date || aujourdhui()) + '"></div></div>' +
+      '<div class="champ"><label>Note</label><input id="fNote" type="text" placeholder="facultatif" value="' + h(x.note || '') + '"></div>' +
+      '<div class="actions">' + (neuf ? '' : '<button type="button" class="btn danger" id="fSuppr">Supprimer</button>') + '<button type="button" class="btn principal" id="fOk">' + (neuf ? 'Ajouter' : 'Enregistrer') + '</button></div>');
+    if (neuf) setTimeout(function () { el('fIndex').focus(); }, 250);
+    el('fOk').onclick = function () {
+      var i = nombreSaisi('fIndex');
+      if (i === null || !isFinite(i)) { message('Indiquez l\'index du compteur.'); return; }
+      energieChoisie = val('fEn');
+      ecrireServeur('enregistrer', ['releves', { id: x.id || '', date: val('fDate'), energie: val('fEn'), index: i, note: val('fNote') }], neuf ? 'Relevé ajouté' : 'Relevé modifié');
+    };
+    if (!neuf) el('fSuppr').onclick = function () { if (confirm('Supprimer ce relevé ?')) ecrireServeur('supprimer', ['releves', x.id], 'Relevé supprimé'); };
+  }
+
+  function formEcheance(x) {
+    var neuf = !x.id;
+    ouvrir('<h3>' + (neuf ? 'Nouvelle échéance' : 'Échéance') + '</h3>' +
+      (neuf ? '<div class="puces">' + SUGGESTIONS.map(function (s, i) { return '<button type="button" data-sug="' + i + '">' + h(s[0]) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="champ"><label>Titre</label><input id="fTitre" type="text" placeholder="ex. Entretien chaudière" value="' + h(x.titre || '') + '"></div>' +
+      '<div class="duo"><div class="champ"><label>Type</label><select id="fType"><option value="entretien"' + (x.type === 'entretien' ? ' selected' : '') + '>Entretien</option><option value="echeance"' + (x.type === 'echeance' ? ' selected' : '') + '>Échéance / contrat</option></select></div>' +
+      '<div class="champ"><label>Date</label><input id="fDate" type="date" value="' + h(x.date || '') + '"></div></div>' +
+      '<div class="duo"><div class="champ"><label>Répétition</label><select id="fRep">' + REPETITIONS.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === (x.repetition || 'aucune') ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="champ"><label>Montant prévu (€)</label><input id="fMontant" type="text" inputmode="decimal" placeholder="facultatif" value="' + (x.montant != null ? h(String(x.montant).replace('.', ',')) : '') + '"></div></div>' +
+      '<div class="champ"><label>Note</label><textarea id="fNote" placeholder="société, n° de contrat, téléphone…">' + h(x.note || '') + '</textarea></div>' +
+      (neuf ? '' : '<div class="actions" style="margin-bottom:12px"><button type="button" class="btn" id="fFait">' + (x.repetition && x.repetition !== 'aucune' ? '✅ Fait — passer à la prochaine date' : (x.fait ? '↩️ Marquer à faire' : '✅ Marquer comme fait')) + '</button></div>') +
+      '<div class="actions">' + (neuf ? '' : '<button type="button" class="btn danger" id="fSuppr">Supprimer</button>') + '<button type="button" class="btn principal" id="fOk">' + (neuf ? 'Ajouter' : 'Enregistrer') + '</button></div>');
+    if (neuf) el('feuille').querySelectorAll('[data-sug]').forEach(function (b) {
+      b.onclick = function () { var s = SUGGESTIONS[Number(b.getAttribute('data-sug'))]; el('fTitre').value = s[0]; el('fType').value = s[1]; el('fRep').value = s[2]; el('fDate').focus(); };
+    });
+    el('fOk').onclick = function () {
+      if (!val('fTitre')) { message('Indiquez un titre.'); return; }
+      ecrireServeur('enregistrer', ['echeances', { id: x.id || '', titre: val('fTitre'), type: val('fType'), date: val('fDate'), repetition: val('fRep'), montant: nombreSaisi('fMontant'), note: val('fNote'), fait: x.fait || '' }], neuf ? 'Échéance ajoutée' : 'Échéance modifiée');
+    };
+    if (!neuf) {
+      el('fFait').onclick = function () { ecrireServeur('marquerFait', [x.id], 'C\'est noté'); };
+      el('fSuppr').onclick = function () { if (confirm('Supprimer cette échéance ?')) ecrireServeur('supprimer', ['echeances', x.id], 'Échéance supprimée'); };
+    }
+  }
+
+  // Clics dans les listes (délégation)
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-dep],[data-rel],[data-ech],[data-aller]') : null;
+    if (!t || !D || t.closest('.feuille')) return;
+    var id;
+    if ((id = t.getAttribute('data-dep'))) formDepense(D.depenses.filter(function (x) { return x.id === id; })[0] || {});
+    else if ((id = t.getAttribute('data-rel'))) formReleve(D.releves.filter(function (x) { return x.id === id; })[0] || {});
+    else if ((id = t.getAttribute('data-ech'))) formEcheance(D.echeances.filter(function (x) { return x.id === id; })[0] || {});
+    else if ((id = t.getAttribute('data-aller'))) aller(id);
+  });
+  document.querySelectorAll('nav [data-vue]').forEach(function (b) { b.onclick = function () { aller(b.getAttribute('data-vue')); }; });
+  el('btnPlus').onclick = formPlus;
+
+  // ---------- Démarrage ----------
+  function montrerConnexion() { el('appli').hidden = true; el('barre').hidden = true; el('ecranChargement').hidden = true; el('ecranConnexion').hidden = false; }
+  function montrerAppli() { el('ecranConnexion').hidden = true; el('ecranChargement').hidden = true; el('appli').hidden = false; el('barre').hidden = false; }
+  el('btnConnexion').onclick = function () { location.href = CONNEXION; };
+
+  function charger() {
+    return appel('toutLire', []).then(function (d) { recevoir(d); montrerAppli(); })
+      .catch(function (e) {
+        if (!lire(K_JETON)) return;
+        if (!D) { el('ecranChargement').innerHTML = '<div><img src="/maison/icone-512.png" alt=""><p>' + h(e.message || 'Connexion impossible') + '</p><button class="btn principal" type="button" onclick="location.reload()" style="padding:14px 26px">Réessayer</button></div>'; }
+        else message('Hors connexion : données de la dernière visite');
+      });
+  }
+
+  var hs = new URLSearchParams(location.hash.slice(1));
+  if (hs.get('jeton')) {
+    ecrire(K_JETON, hs.get('jeton'));
+    try { ecrire('maisonEmail', atob(hs.get('jeton').split('.')[0].replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {}
+    history.replaceState(null, '', location.pathname);
+  }
+  if (!lire(K_JETON)) { montrerConnexion(); return; }
+  try { D = JSON.parse(lire(K_DONNEES) || 'null'); } catch (e) { D = null; }
+  if (D) { montrerAppli(); dessiner(); } else { el('ecranChargement').hidden = false; }
+  charger();
+})();
+</script>
+</body>
+</html>

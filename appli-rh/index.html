@@ -129,7 +129,10 @@
       .catch(function () {});
   };
   el('btnPasIci').onclick = function () { ecrire(K_PAS_ICI, '1'); deverrouille(); };
+  // Face ID seulement sur téléphone (iPhone, ou Android) : jamais sur les ordinateurs des postes de travail.
+  function telephone() { var u = navigator.userAgent || ''; return /iPhone|iPod/.test(u) || (/Android/.test(u) && /Mobile/.test(u)); }
   function verrouDemarrage() {
+    if (!telephone()) { ecrire(K_VERROU, null); ouvrirAppli(); return; }
     if (!lire(K_JETON)) { ouvrirAppli(); return; }
     if (lire(K_VERROU)) { enVerrou = true; montrer('verrou'); deverrouiller(true); return; }
     if (lire(K_PAS_ICI)) { ouvrirAppli(); return; }

@@ -123,9 +123,10 @@
 
   function afficher(html, cle, empreinte) {
     var page = html.replace(/<head[^>]*>/i, function (m) { return m + ENTETE + cale(cle, empreinte); });
-    document.open();
-    document.write(page);
-    document.close();
+    function remplacer() { document.open(); document.write(page); document.close(); }
+    // La page doit avoir fini de se charger : sinon l'appli s'ajoute à côté de l'écran de chargement au lieu de le remplacer.
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(remplacer, 0); });
+    else remplacer();
   }
 
   function demarrer() {

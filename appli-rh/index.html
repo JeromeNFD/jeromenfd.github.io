@@ -81,9 +81,11 @@
   }
 
   // Remplace google.script.run (Apps Script) par des appels au coffre : Index.html marche sans changement.
-  function cale(cle) {
+  function cale(cle, empreinte) {
     return '<script>(function(){' +
-      'var S=' + JSON.stringify(SERVEUR) + ',K=' + JSON.stringify(K_JETON) + ';' +
+      'var S=' + JSON.stringify(SERVEUR) + ',K=' + JSON.stringify(K_JETON) + ',KP=' + JSON.stringify(K_PAGE) + ',E=' + JSON.stringify(empreinte || '') + ',C=' + JSON.stringify(cle) + ';' +
+      // Écran affiché depuis la mémoire : on vérifie en arrière-plan s'il existe une version plus récente.
+      'if(E)setTimeout(function(){appel("__page",[E],function(r){if(r&&r.html){try{localStorage.setItem(KP,JSON.stringify({empreinte:r.empreinte,html:r.html,cle:r.cle||C}));}catch(e){}}},function(){});},4000);' +
       'window.CLE_UTIL=' + JSON.stringify(cle) + ';' +
       'function jeton(){try{return localStorage.getItem(K);}catch(e){return null;}}' +
       'function appel(fn,args,ok,ko,uo){' +
@@ -119,8 +121,8 @@
     '<meta name="theme-color" content="#0f172a">' +
     '<title>Appli RH</title>';
 
-  function afficher(html, cle) {
-    var page = html.replace(/<head[^>]*>/i, function (m) { return m + ENTETE + cale(cle); });
+  function afficher(html, cle, empreinte) {
+    var page = html.replace(/<head[^>]*>/i, function (m) { return m + ENTETE + cale(cle, empreinte); });
     document.open();
     document.write(page);
     document.close();
@@ -128,10 +130,13 @@
 
   function demarrer() {
     if (!lire(K_JETON)) { montrer('connexion'); return; }
-    montrer('chargement');
     var memo = null;
     try { memo = JSON.parse(lire(K_PAGE) || 'null'); } catch (e) {}
     var ordre = lire(K_ORDRE);
+    // Rapide : l'écran gardé sur l'appareil s'affiche tout de suite ; la mise à jour éventuelle
+    // est téléchargée en arrière-plan et servira à la prochaine ouverture.
+    if (memo && memo.html && memo.cle && !ordre) { afficher(memo.html, memo.cle, memo.empreinte); return; }
+    montrer('chargement');
     var avant = ordre
       ? appel('__ordreInitial', [ordre]).then(function () { ecrire(K_ORDRE, null); }, function () {})
       : Promise.resolve();
@@ -141,8 +146,8 @@
         if (d.erreur) throw new Error(d.erreur);
         var r = d.resultat, html = r.html || (memo && memo.empreinte === r.empreinte ? memo.html : '');
         if (!html) throw new Error('Page de l\'appli introuvable.');
-        if (r.html) ecrire(K_PAGE, JSON.stringify({ empreinte: r.empreinte, html: r.html }));
-        afficher(html, r.cle);
+        ecrire(K_PAGE, JSON.stringify({ empreinte: r.empreinte, html: html, cle: r.cle }));
+        afficher(html, r.cle, '');
       })
       .catch(function (e) {
         el('panneTexte').textContent = (e && e.message) || 'Connexion impossible pour le moment.';

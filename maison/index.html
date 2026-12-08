@@ -409,6 +409,11 @@
       var attente = boite.querySelector('.attente3d'); if (attente) attente.remove();
       boite.insertBefore(carte, boite.firstChild);
       vue3d.carte = carte;
+      // Clé refusée ou vue impossible : Google affiche « Désolé… » ; on remet alors la maison dessinée.
+      var vue3dOk = false;
+      carte.addEventListener('gmp-steadychange', function () { vue3dOk = true; });
+      carte.addEventListener('gmp-error', function () { if (vue3d.carte === carte) { vue3d.boite = null; vue3dEchec('Vue 3D indisponible : vérifiez la clé Google Maps dans les Réglages.'); } });
+      setTimeout(function () { if (!vue3dOk && vue3d.carte === carte) { vue3d.boite = null; vue3dEchec('Vue 3D indisponible : vérifiez la clé Google Maps dans les Réglages.'); } }, 20000);
       // Tour lent et sans fin autour de la maison (un tour = 40 s).
       function tourner() { carte.flyCameraAround({ camera: camera, durationMillis: 40000, repeatCount: 1 }); }
       carte.addEventListener('gmp-animationend', tourner);

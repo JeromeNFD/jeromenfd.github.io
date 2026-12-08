@@ -328,11 +328,11 @@
     if (!confirm('Effacer les données de cet appareil et se reconnecter avec Google ?')) return;
     ecrire(K_JETON, null); ecrire(K_DONNEES, null); ecrire('maisonVerrou', null); location.href = CONNEXION;
   };
-  // Verrouille à nouveau si l'appli est restée en arrière-plan plus de 2 minutes.
+  // Verrouille à nouveau si l'appli est restée en arrière-plan plus de 5 minutes.
   document.addEventListener('visibilitychange', function () {
     if (!lire('maisonVerrou')) return;
     if (document.hidden) cacheDepuis = Date.now();
-    else if (cacheDepuis && Date.now() - cacheDepuis > 120000) { donneesFraiches = false; montrerVerrou(); }
+    else if (cacheDepuis && Date.now() - cacheDepuis > 300000) { donneesFraiches = false; montrerVerrou(); }
   });
   function dateHeure(ms) { var d = new Date(Number(ms)); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
   function formAppareils() {

@@ -12,13 +12,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maison">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#eceef3">
+<meta name="theme-color" content="#f3f4f8">
 <style>
+  /* Refonte du 08/12/2026 : style clair et moderne, cartes blanches, couleur principale indigo. */
   :root {
-    --fond:#eceef3; --carte:#f3f4f8; --texte:#1f2937; --doux:#6b7280; --trait:#e2e5ec;
-    --ombre:9px 9px 20px #d3d7df, -9px -9px 20px #ffffff;
-    --ombre-petite:5px 5px 12px #d6d9e1, -5px -5px 12px #ffffff;
-    --creux:inset 4px 4px 9px #d6d9e1, inset -4px -4px 9px #ffffff;
+    --fond:#f3f4f8; --carte:#ffffff; --texte:#111827; --doux:#6b7280; --trait:#eceef3;
+    --accent:#4f46e5; --accent2:#7c3aed; --accent-pale:#eef2ff;
+    --ombre:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.07);
+    --ombre-petite:0 1px 2px rgba(16,24,40,.05), 0 3px 12px rgba(16,24,40,.05);
+    --creux:inset 0 0 0 1px #e6e8ef;
     --jaune:#f5c518; --vert:#16a34a; --rouge:#e11d48; --orange:#d97706; --bleu:#2563eb;
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -27,110 +29,138 @@
   body { min-height:100vh; padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
   button, input, select, textarea { font:inherit; color:inherit; }
   [hidden] { display:none !important; }
-  .page { max-width:560px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 18px 20px; }
+  .page { max-width:560px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px 20px; }
 
   /* En-têtes */
-  .haut { display:flex; align-items:center; justify-content:space-between; margin:6px 2px 16px; }
-  .bonjour { font-size:30px; font-weight:800; letter-spacing:-.5px; margin:0; }
-  h1 { font-size:32px; font-weight:800; letter-spacing:-.6px; margin:4px 2px 4px; }
-  .sous { color:var(--doux); font-size:15px; margin:0 2px 14px; }
-  h2 { font-size:20px; font-weight:800; margin:26px 4px 12px; letter-spacing:-.2px; }
-  .rond { width:44px; height:44px; border-radius:50%; border:0; background:var(--carte); box-shadow:var(--ombre-petite);
+  .haut { display:flex; align-items:center; justify-content:space-between; margin:6px 2px 16px; gap:12px; }
+  .bonjour { font-size:28px; font-weight:800; letter-spacing:-.6px; margin:0; }
+  .jour { color:var(--doux); font-size:14px; margin:2px 0 0; }
+  h1 { font-size:30px; font-weight:800; letter-spacing:-.7px; margin:4px 2px 4px; }
+  .sous { color:var(--doux); font-size:15px; margin:0 2px 16px; }
+  h2 { font-size:18px; font-weight:750; margin:26px 4px 12px; letter-spacing:-.2px; display:flex; align-items:center; justify-content:space-between; }
+  h2 a, h2 .lien { font-size:14px; font-weight:600; color:var(--accent); cursor:pointer; }
+  .rond { width:42px; height:42px; min-width:42px; border-radius:14px; border:0; background:var(--carte); box-shadow:var(--ombre-petite);
     display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .rond svg { width:22px; height:22px; stroke:#4b5563; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .rond svg { width:21px; height:21px; stroke:#374151; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 
   /* Cartes */
-  .carte { background:var(--carte); border-radius:26px; box-shadow:var(--ombre); padding:18px; }
-  .maisonCarte { padding:16px 18px 18px; }
-  .maisonDessin { display:block; width:100%; max-width:380px; margin:0 auto 6px; }
-  .etiquette { font-size:12px; letter-spacing:2px; font-weight:700; color:#6b7280; text-transform:uppercase; margin:8px 0 2px; }
-  .maisonNom { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
-  .maisonNom b { font-size:26px; font-weight:800; }
+  .carte { background:var(--carte); border-radius:22px; box-shadow:var(--ombre); padding:18px; }
+  .maisonCarte { padding:12px 12px 16px; }
+  .ciel { background:linear-gradient(180deg,#e6efff 0%,#f4f8ff 60%,#ffffff 100%); border-radius:18px; padding:8px 6px 0; }
+  .maisonDessin { display:block; width:100%; max-width:380px; margin:0 auto; }
+  .etiquette { font-size:11px; letter-spacing:1.6px; font-weight:700; color:var(--accent); text-transform:uppercase; margin:12px 6px 2px; }
+  .maisonNom { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; padding:0 6px; }
+  .maisonNom b { font-size:24px; font-weight:800; letter-spacing:-.4px; }
   .adresse { color:var(--doux); font-size:14px; margin-top:2px; }
-  .pilule { border:0; border-radius:16px; padding:10px 16px; background:var(--carte); box-shadow:var(--ombre-petite);
-    font-weight:600; font-size:15px; cursor:pointer; white-space:nowrap; }
-  .pilule.actif { box-shadow:var(--creux); }
-  .grand { font-size:44px; font-weight:800; letter-spacing:-1px; margin:6px 0 4px; }
+  .pilule { border:0; border-radius:12px; padding:9px 14px; background:var(--carte); box-shadow:var(--creux);
+    font-weight:600; font-size:14px; cursor:pointer; white-space:nowrap; }
+  .pilule.actif { background:var(--accent); color:#fff; box-shadow:0 6px 16px rgba(79,70,229,.28); }
+  .grand { font-size:40px; font-weight:800; letter-spacing:-1.2px; margin:4px 0 4px; }
   .petit { font-size:13px; color:var(--doux); }
-  .tuiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:16px; }
+  .tuiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:14px; }
   .tuiles.deux { grid-template-columns:repeat(2, 1fr); }
-  .tuile { background:var(--carte); border-radius:22px; box-shadow:var(--ombre-petite); padding:13px 14px; min-height:84px; cursor:pointer; }
+  .tuile { background:var(--carte); border-radius:18px; box-shadow:var(--ombre-petite); padding:13px 14px; min-height:84px; cursor:pointer; }
   .tuile .t { font-size:13px; color:var(--doux); line-height:1.3; }
-  .tuile .v { font-size:22px; font-weight:800; margin-top:6px; }
+  .tuile .v { font-size:21px; font-weight:800; margin-top:6px; letter-spacing:-.3px; }
   .vert { color:var(--vert); } .rouge { color:var(--rouge); } .orange { color:var(--orange); } .bleu { color:var(--bleu); }
 
+  /* Bandeau de couleur (accueil, crédit) */
+  .hero { background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%); color:#fff; border-radius:24px; padding:20px;
+    box-shadow:0 14px 30px rgba(79,70,229,.30); position:relative; overflow:hidden; }
+  .hero::after { content:""; position:absolute; right:-40px; top:-40px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,.10); }
+  .hero .petit { color:rgba(255,255,255,.82); }
+  .hero .grand { color:#fff; }
+  .puce { display:inline-block; font-size:12px; font-weight:700; padding:4px 9px; border-radius:10px; background:rgba(255,255,255,.18); color:#fff; }
+  .hero .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; position:relative; z-index:1; }
+  .hero .stat { background:rgba(255,255,255,.14); border-radius:14px; padding:10px 11px; cursor:pointer; }
+  .hero .stat .t { font-size:12px; color:rgba(255,255,255,.8); }
+  .hero .stat .v { font-size:17px; font-weight:800; margin-top:3px; white-space:nowrap; }
+  .progres { height:9px; border-radius:6px; background:rgba(255,255,255,.22); overflow:hidden; margin:14px 0 8px; }
+  .progres i { display:block; height:100%; border-radius:6px; background:#fff; }
+  .progres.clair { background:#eceef6; } .progres.clair i { background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+
   /* Listes */
-  .liste { display:flex; flex-direction:column; gap:12px; }
-  .ligne { display:flex; align-items:center; gap:12px; background:var(--carte); border-radius:22px; box-shadow:var(--ombre-petite);
+  .liste { display:flex; flex-direction:column; gap:10px; }
+  .ligne { display:flex; align-items:center; gap:12px; background:var(--carte); border-radius:18px; box-shadow:var(--ombre-petite);
     padding:12px 14px; cursor:pointer; }
   .ligne .milieu { flex:1; min-width:0; }
   .ligne .titre { font-weight:650; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .ligne .detail { color:var(--doux); font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .ligne .droite { font-weight:700; white-space:nowrap; text-align:right; }
-  .date { width:48px; min-width:48px; height:52px; border-radius:14px; background:#fff; box-shadow:var(--ombre-petite);
+  .ligne .droite .petit { display:block; font-weight:500; }
+  .date { width:46px; min-width:46px; height:50px; border-radius:13px; background:#f5f6fa; box-shadow:var(--creux);
     display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
   .date .m { font-size:11px; font-weight:800; color:var(--rouge); text-transform:uppercase; }
-  .date .j { font-size:20px; font-weight:800; color:var(--rouge); margin-top:3px; }
-  .date.ok .m, .date.ok .j { color:#4b5563; }
-  .ico { width:42px; min-width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .date .j { font-size:19px; font-weight:800; color:var(--rouge); margin-top:3px; }
+  .date.ok .m { color:var(--accent); } .date.ok .j { color:var(--texte); }
+  .ico { width:42px; min-width:42px; height:42px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:20px; }
   .badge { font-size:12px; font-weight:700; padding:4px 9px; border-radius:10px; white-space:nowrap; }
   .badge.retard { color:var(--rouge); background:#ffe4ea; }
   .badge.bientot { color:var(--orange); background:#fef3c7; }
   .badge.fait { color:var(--vert); background:#dcfce7; }
-  .vide { text-align:center; color:var(--doux); padding:22px 10px; background:var(--carte); border-radius:22px; box-shadow:var(--creux); }
+  .vide { text-align:center; color:var(--doux); padding:22px 10px; background:var(--carte); border-radius:18px; border:1.5px dashed #dfe2ea; }
+  .tableau { width:100%; border-collapse:collapse; font-size:14px; }
+  .tableau td { padding:10px 4px; border-bottom:1px solid var(--trait); }
+  .tableau tr:last-child td { border-bottom:0; }
+  .tableau td:last-child { text-align:right; font-weight:700; white-space:nowrap; }
+  .info { display:flex; justify-content:space-between; gap:10px; padding:11px 2px; border-bottom:1px solid var(--trait); font-size:15px; }
+  .info:last-child { border-bottom:0; }
+  .info span:first-child { color:var(--doux); }
+  .info b { text-align:right; }
 
   /* Sélecteurs */
-  .segments { display:flex; gap:10px; overflow-x:auto; padding:6px 4px 12px; margin:0 -4px; scrollbar-width:none; }
+  .segments { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 12px; margin:0 -2px; scrollbar-width:none; }
   .segments::-webkit-scrollbar { display:none; }
-  .annees { display:flex; justify-content:center; gap:4px; margin:4px auto 14px; padding:5px; border-radius:20px; box-shadow:var(--creux); width:max-content; }
-  .annees button { border:0; background:none; padding:8px 14px; border-radius:15px; font-size:15px; color:var(--doux); cursor:pointer; }
+  .annees { display:flex; justify-content:center; gap:2px; margin:4px auto 14px; padding:4px; border-radius:14px; background:#e8eaf1; width:max-content; }
+  .annees button { border:0; background:none; padding:8px 14px; border-radius:11px; font-size:15px; color:var(--doux); cursor:pointer; }
   .annees button.actif { background:var(--carte); box-shadow:var(--ombre-petite); color:var(--texte); font-weight:700; }
 
   /* Barres et graphique */
   .barres { display:flex; flex-direction:column; gap:12px; }
   .barre .haut2 { display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px; }
-  .barre .rail { height:10px; border-radius:6px; box-shadow:var(--creux); overflow:hidden; }
+  .barre .rail { height:9px; border-radius:6px; background:#eef0f5; overflow:hidden; }
   .barre .rail i { display:block; height:100%; border-radius:6px; }
   .graph { width:100%; height:170px; display:block; }
 
   /* Barre du bas */
-  nav { position:fixed; left:0; right:0; bottom:0; background:rgba(243,244,248,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    border-top:1px solid #e5e7eb; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); z-index:20; }
+  nav { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.92); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border-top:1px solid #eceef3; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); z-index:20; }
   nav .dedans { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(5, 1fr); align-items:end; }
-  nav button { border:0; background:none; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:12px; color:#8a909c; cursor:pointer; padding:4px 0; }
-  nav button svg { width:25px; height:25px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-  nav button.actif { color:var(--texte); font-weight:700; }
-  nav .plus { width:60px; height:60px; border-radius:50%; background:var(--jaune); color:#1f2937; margin:-30px auto 0;
-    box-shadow:0 10px 22px rgba(245,197,24,.45), 0 2px 0 #fff inset; justify-content:center; }
-  nav .plus svg { width:28px; height:28px; stroke-width:2.2; }
+  nav button { border:0; background:none; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11.5px; color:#9097a3; cursor:pointer; padding:4px 0; }
+  nav button svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  nav button.actif { color:var(--accent); font-weight:700; }
+  nav .plus { width:58px; height:58px; border-radius:20px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; margin:-28px auto 0;
+    box-shadow:0 10px 22px rgba(79,70,229,.40); justify-content:center; }
+  nav .plus svg { width:27px; height:27px; stroke-width:2.3; }
 
   /* Fenêtre du bas (formulaires) */
-  .voile { position:fixed; inset:0; background:rgba(17,24,39,.35); z-index:40; display:flex; align-items:flex-end; justify-content:center; }
-  .feuille { width:100%; max-width:560px; background:var(--fond); border-radius:28px 28px 0 0; padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+  .voile { position:fixed; inset:0; background:rgba(17,24,39,.38); z-index:40; display:flex; align-items:flex-end; justify-content:center; }
+  .feuille { width:100%; max-width:560px; background:var(--fond); border-radius:26px 26px 0 0; padding:10px 16px calc(22px + env(safe-area-inset-bottom));
     max-height:92vh; overflow-y:auto; animation:monte .22s ease-out; }
   @keyframes monte { from { transform:translateY(40px); opacity:.4; } }
-  .poignee { width:42px; height:5px; border-radius:3px; background:#cfd3db; margin:4px auto 12px; }
-  .feuille h3 { font-size:22px; font-weight:800; margin:4px 2px 14px; }
+  .poignee { width:40px; height:5px; border-radius:3px; background:#cfd3db; margin:4px auto 12px; }
+  .feuille h3 { font-size:21px; font-weight:800; margin:4px 2px 14px; }
   .champ { margin-bottom:13px; }
   .champ label { display:block; font-size:13px; color:var(--doux); margin:0 4px 6px; }
-  .champ input, .champ select, .champ textarea { width:100%; border:0; border-radius:16px; padding:13px 14px; background:var(--fond);
-    box-shadow:var(--creux); outline:none; font-size:16px; }
+  .champ input, .champ select, .champ textarea { width:100%; border:1px solid #e3e6ee; border-radius:14px; padding:13px 14px; background:#fff;
+    outline:none; font-size:16px; }
+  .champ input:focus, .champ select:focus, .champ textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
   .champ textarea { min-height:70px; resize:vertical; }
   .duo { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .actions { display:flex; gap:12px; margin-top:6px; }
-  .btn { flex:1; border:0; border-radius:18px; padding:15px; font-weight:700; font-size:16px; cursor:pointer; background:var(--carte); box-shadow:var(--ombre-petite); }
-  .btn.principal { background:var(--jaune); box-shadow:0 8px 18px rgba(245,197,24,.35); }
+  .btn { flex:1; border:0; border-radius:16px; padding:15px; font-weight:700; font-size:16px; cursor:pointer; background:var(--carte); box-shadow:var(--ombre-petite); }
+  .btn.principal { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 8px 18px rgba(79,70,229,.30); }
   .btn.danger { color:var(--rouge); }
-  .choix { display:grid; gap:12px; }
+  .choix { display:grid; gap:10px; }
   .choix .ligne .ico { font-size:22px; }
   .puces { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
-  .puces button { border:0; border-radius:14px; padding:8px 12px; background:var(--carte); box-shadow:var(--ombre-petite); font-size:14px; cursor:pointer; }
+  .puces button { border:0; border-radius:12px; padding:8px 12px; background:var(--carte); box-shadow:var(--creux); font-size:14px; cursor:pointer; }
 
   /* Écran de connexion / chargement */
   .accueilVide { min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:30px; }
   .accueilVide img { width:120px; height:120px; border-radius:28px; box-shadow:var(--ombre); margin-bottom:22px; }
   .accueilVide p { color:var(--doux); margin:6px 0 24px; }
-  .roue { width:34px; height:34px; border-radius:50%; border:3px solid #d7dbe3; border-top-color:var(--jaune); margin:6px auto; animation:tour .8s linear infinite; }
+  .roue { width:34px; height:34px; border-radius:50%; border:3px solid #dfe2ea; border-top-color:var(--accent); margin:6px auto; animation:tour .8s linear infinite; }
   @keyframes tour { to { transform:rotate(360deg); } }
   .message { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(100px + env(safe-area-inset-bottom)); background:#111827; color:#fff;
     padding:11px 16px; border-radius:14px; font-size:14px; z-index:60; max-width:90%; text-align:center; }
@@ -157,6 +187,7 @@
   <section class="page" id="vueEnergie" hidden></section>
   <section class="page" id="vueEcheances" hidden></section>
   <section class="page" id="vueReglages" hidden></section>
+  <section class="page" id="vueCredit" hidden></section>
 </main>
 
 <nav id="barre" hidden>
@@ -335,12 +366,12 @@
   // ---------- Vues ----------
   function dessiner() {
     if (!D) return;
-    ({ Accueil: vueAccueil, Depenses: vueDepenses, Energie: vueEnergie, Echeances: vueEcheances, Reglages: vueReglages })[vue]();
+    ({ Accueil: vueAccueil, Depenses: vueDepenses, Energie: vueEnergie, Echeances: vueEcheances, Reglages: vueReglages, Credit: vueCredit })[vue]();
     document.querySelectorAll('nav [data-vue]').forEach(function (b) { b.classList.toggle('actif', b.getAttribute('data-vue') === vue); });
   }
   function aller(v) {
     vue = v;
-    ['Accueil', 'Depenses', 'Energie', 'Echeances', 'Reglages'].forEach(function (x) { el('vue' + x).hidden = x !== v; });
+    ['Accueil', 'Depenses', 'Energie', 'Echeances', 'Reglages', 'Credit'].forEach(function (x) { el('vue' + x).hidden = x !== v; });
     dessiner();
     window.scrollTo(0, 0);
   }
@@ -363,33 +394,145 @@
       '<div class="droite">' + euros(x.montant) + '</div></div>';
   }
 
+  // ---------- Crédit immobilier ----------
+  function num(v) { var n = Number(String(v == null ? '' : v).replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : 0; }
+  function infoCredit() {
+    var r = D.reglages, M = num(r.creditMensualite) || 361.45, fin = /^\d{4}-\d{2}-\d{2}$/.test(r.creditFin || '') ? r.creditFin : '2042-03-05';
+    var jour = Number(fin.slice(8, 10)), auj = aujourdhui();
+    function dateDu(a, m) { var dj = new Date(a, m, 0).getDate(); return a + '-' + ('0' + m).slice(-2) + '-' + ('0' + Math.min(jour, dj)).slice(-2); }
+    // Mensualités encore à venir (après aujourd'hui, jusqu'à la date de fin incluse), et leur répartition par année
+    var n = 0, prochaine = '', parAn = {}, a = Number(auj.slice(0, 4)), m = Number(auj.slice(5, 7));
+    for (var i = 0; i < 600; i++) {
+      var d = dateDu(a, m);
+      if (d > fin) break;
+      if (d > auj) { n++; if (!prochaine) prochaine = d; parAn[a] = (parAn[a] || 0) + 1; }
+      m++; if (m > 12) { m = 1; a++; }
+    }
+    var res = { M: M, fin: fin, n: n, prochaine: prochaine, reste: n * M, parAn: parAn, nTotal: 0, payes: 0, progression: null };
+    var debut = /^\d{4}-\d{2}-\d{2}$/.test(r.creditDebut || '') ? r.creditDebut : '';
+    if (debut) {
+      res.nTotal = (Number(fin.slice(0, 4)) - Number(debut.slice(0, 4))) * 12 + Number(fin.slice(5, 7)) - Number(debut.slice(5, 7)) + 1;
+      res.payes = Math.max(0, res.nTotal - n);
+      res.progression = res.nTotal > 0 ? res.payes / res.nTotal : null;
+      res.debut = debut;
+    }
+    var taux = num(r.creditTaux) / 100 / 12;
+    if (taux > 0 && n > 0) {
+      res.capital = M * (1 - Math.pow(1 + taux, -n)) / taux;   // capital restant dû = valeur des mensualités restantes
+      res.interets = res.reste - res.capital;
+    }
+    res.montant = num(r.creditMontant);
+    res.taux = num(r.creditTaux);
+    return res;
+  }
+  function dureeTexte(nMois) { var an = Math.floor(nMois / 12), mo = nMois % 12; return (an ? an + ' an' + (an > 1 ? 's' : '') : '') + (an && mo ? ' et ' : '') + (mo ? mo + ' mois' : '') || '0 mois'; }
+  function moisAnnee(s) { var d = dateObj(s); return MOIS[d.getMonth()].replace('.', '') + ' ' + d.getFullYear(); }
+
+  // Dernier mois complet connu pour une énergie (le mois en cours n'est souvent pas encore relevé)
+  function dernierMois(e) {
+    var c = consoParMois(e.id), cles = Object.keys(c).filter(function (k) { return k < moisCourant(0) && c[k] > 0; }).sort();
+    var k = cles[cles.length - 1];
+    return k ? { k: k, v: c[k], euros: c[k] * prix(e) } : null;
+  }
+  function nomMois(k) { var d = dateObj(k + '-01'); return MOIS[d.getMonth()].replace('.', '') + ' ' + d.getFullYear(); }
+
   function vueAccueil() {
     var r = D.reglages, mois = moisCourant(0), total = totalMois(mois), avant = totalMois(moisCourant(-1));
-    var energieMois = ENERGIES.reduce(function (s, e) { return s + (consoParMois(e.id)[mois] || 0) * prix(e); }, 0);
-    var aFaire = D.echeances.filter(function (x) { return x.type === 'entretien' && !x.fait && x.date && joursAvant(x.date) <= 30; }).length;
+    var aFaire = D.echeances.filter(function (x) { return !x.fait && x.date && joursAvant(x.date) <= 30; }).length;
     var retards = D.echeances.filter(function (x) { return !x.fait && x.date && joursAvant(x.date) < 0; }).length;
-    var prochaines = echeancesTriees().filter(function (x) { return !x.fait && x.date && joursAvant(x.date) <= 60; }).slice(0, 4);
+    var prochaines = echeancesTriees().filter(function (x) { return !x.fait && x.date && joursAvant(x.date) <= 60; }).slice(0, 3);
     var dernieres = D.depenses.filter(function (x) { return String(x.date) <= aujourdhui(); }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 4);
     var ecart = avant ? Math.round((total - avant) / avant * 100) : null;
+    var energies = ENERGIES.map(function (e) { return { e: e, d: dernierMois(e) }; });
+    var energieTotal = energies.reduce(function (s, x) { return s + (x.d ? x.d.euros : 0); }, 0);
+    var cr = infoCredit();
+    var jourTexte = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    jourTexte = jourTexte.charAt(0).toUpperCase() + jourTexte.slice(1);
     el('vueAccueil').innerHTML =
-      '<div class="haut"><p class="bonjour">Bonjour' + (r.prenom ? ' ' + h(r.prenom) : '') + '</p>' +
+      '<div class="haut"><div><p class="bonjour">Bonjour' + (r.prenom ? ' ' + h(r.prenom) : '') + '</p><p class="jour">' + h(jourTexte) + '</p></div>' +
       '<button class="rond" type="button" id="btnReglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>' +
-      '<div class="carte maisonCarte">' + MAISON_SVG +
+      // Bandeau : dépenses du mois + 3 chiffres clés
+      '<div class="hero"><div class="petit">Dépenses de ' + MOIS[new Date().getMonth()].replace('.', '') + '</div>' +
+      '<div class="grand">' + euros(total) + '</div>' +
+      '<span class="puce">' + (ecart === null ? 'Rien le mois dernier' : (ecart > 0 ? '+' : '') + ecart + ' % vs mois dernier') + '</span>' +
+      '<div class="stats">' +
+      '<div class="stat" data-aller="Energie"><div class="t">Énergie</div><div class="v">' + euros(energieTotal, 0) + '</div></div>' +
+      '<div class="stat" data-aller="Credit"><div class="t">Crédit</div><div class="v">' + euros(cr.M, 0) + '</div></div>' +
+      '<div class="stat" data-aller="Echeances"><div class="t">À faire</div><div class="v">' + aFaire + (retards ? ' <small style="font-size:12px">(' + retards + ' en retard)</small>' : '') + '</div></div>' +
+      '</div></div>' +
+      // La maison
+      '<div class="carte maisonCarte" style="margin-top:16px"><div class="ciel">' + MAISON_SVG + '</div>' +
       '<div class="etiquette">Résidence principale</div>' +
       '<div class="maisonNom"><div><b>' + h(r.nom || 'Metz') + '</b>' + (r.adresse ? '<div class="adresse">' + h(r.adresse) + '</div>' : '') + '</div>' +
       (r.lienDrive ? '<a class="pilule" href="' + h(r.lienDrive) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Drive ›</a>' : '') + '</div></div>' +
-      '<div class="carte" style="margin-top:18px"><div class="petit">Dépenses de ' + MOIS[new Date().getMonth()].replace('.', '') + '</div>' +
-      '<div class="grand">' + euros(total) + '</div>' +
-      '<div class="petit">' + (ecart === null ? 'Rien le mois dernier' : (ecart > 0 ? '<span class="rouge">+' + ecart + ' %</span>' : '<span class="vert">' + ecart + ' %</span>') + ' par rapport au mois dernier') + '</div></div>' +
-      '<div class="tuiles">' +
-      '<div class="tuile" data-aller="Energie"><div class="t">Énergie du mois</div><div class="v orange">' + euros(energieMois, 0) + '</div></div>' +
-      '<div class="tuile" data-aller="Echeances"><div class="t">Entretien à faire</div><div class="v ' + (aFaire ? 'orange' : 'vert') + '">' + aFaire + '</div></div>' +
-      '<div class="tuile" data-aller="Echeances"><div class="t">En retard</div><div class="v ' + (retards ? 'rouge' : 'vert') + '">' + retards + '</div></div></div>' +
-      '<h2>Prochaines échéances</h2>' +
+      // Énergie : dernier mois connu pour chacune
+      '<h2>Énergie <span class="lien" data-aller="Energie">Tout voir ›</span></h2><div class="liste">' +
+      energies.map(function (x) {
+        var e = x.e, d = x.d;
+        return '<div class="ligne" data-energie-aller="' + e.id + '"><div class="ico" style="background:' + e.coul + '1f">' + e.ico + '</div>' +
+          '<div class="milieu"><div class="titre">' + h(e.nom) + '</div><div class="detail">' + (d ? h(nomMois(d.k)) + ' · ' + nombre(d.v) + ' ' + e.unite : 'Aucun relevé') + '</div></div>' +
+          '<div class="droite">' + (d ? '≈ ' + euros(d.euros, 0) : '') + '</div></div>';
+      }).join('') + '</div>' +
+      // Crédit
+      '<h2>Crédit immobilier <span class="lien" data-aller="Credit">Détails ›</span></h2>' +
+      '<div class="carte" data-aller="Credit" style="cursor:pointer">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="petit">Reste à payer</div><div style="font-size:26px;font-weight:800;letter-spacing:-.5px">' + euros(cr.reste, 0) + '</div></div>' +
+      '<div style="text-align:right"><div class="petit">Fin</div><b>' + h(moisAnnee(cr.fin)) + '</b></div></div>' +
+      (cr.progression != null ? '<div class="progres clair"><i style="width:' + Math.round(cr.progression * 100) + '%"></i></div><div class="petit">' + Math.round(cr.progression * 100) + ' % remboursé · ' : '<div class="petit" style="margin-top:10px">') +
+      cr.n + ' mensualités de ' + euros(cr.M) + ' restantes</div></div>' +
+      // Échéances
+      '<h2>Prochaines échéances <span class="lien" data-aller="Echeances">Tout voir ›</span></h2>' +
       (prochaines.length ? '<div class="liste">' + prochaines.map(ligneEcheance).join('') + '</div>' : '<div class="vide">Rien de prévu dans les 2 mois.</div>') +
-      '<h2>Dernières dépenses</h2>' +
+      // Dépenses
+      '<h2>Dernières dépenses <span class="lien" data-aller="Depenses">Tout voir ›</span></h2>' +
       (dernieres.length ? '<div class="liste">' + dernieres.map(ligneDepense).join('') + '</div>' : '<div class="vide">Aucune dépense enregistrée.<br>Touchez <b>+</b> pour en ajouter une.</div>');
     el('btnReglages').onclick = function () { aller('Reglages'); };
+  }
+
+  function vueCredit() {
+    var cr = infoCredit(), auj = aujourdhui();
+    var payeAppli = D.depenses.filter(function (x) { return x.categorie === 'credit' && String(x.date) <= auj; }).reduce(function (s, x) { return s + (Number(x.montant) || 0); }, 0);
+    var annees = Object.keys(cr.parAn).sort();
+    el('vueCredit').innerHTML =
+      '<div class="haut"><h1 style="margin:0">Crédit</h1><button class="rond" type="button" id="btnRetourCredit" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>' +
+      '<p class="sous">Crédit immobilier · résidence principale</p>' +
+      '<div class="hero"><div class="petit">Reste à payer</div><div class="grand">' + euros(cr.reste, 0) + '</div>' +
+      '<span class="puce">' + cr.n + ' mensualités de ' + euros(cr.M) + '</span>' +
+      (cr.progression != null ? '<div class="progres"><i style="width:' + Math.round(cr.progression * 100) + '%"></i></div><div class="petit">' + Math.round(cr.progression * 100) + ' % remboursé (' + cr.payes + ' / ' + cr.nTotal + ' mensualités)</div>' : '') +
+      '<div class="stats">' +
+      '<div class="stat"><div class="t">Prochaine</div><div class="v">' + (cr.prochaine ? h(dateLongue(cr.prochaine).replace(/ \d{4}$/, '')) : '—') + '</div></div>' +
+      '<div class="stat"><div class="t">Fin</div><div class="v">' + h(moisAnnee(cr.fin)) + '</div></div>' +
+      '<div class="stat"><div class="t">Durée</div><div class="v">' + h(dureeTexte(cr.n)) + '</div></div>' +
+      '</div></div>' +
+      '<h2>Détails</h2><div class="carte">' +
+      '<div class="info"><span>Mensualité</span><b>' + euros(cr.M) + '</b></div>' +
+      '<div class="info"><span>Dernière mensualité</span><b>' + h(dateLongue(cr.fin)) + '</b></div>' +
+      (cr.debut ? '<div class="info"><span>Début du crédit</span><b>' + h(dateLongue(cr.debut)) + '</b></div>' : '') +
+      (cr.montant ? '<div class="info"><span>Montant emprunté</span><b>' + euros(cr.montant, 0) + '</b></div>' : '') +
+      (cr.taux ? '<div class="info"><span>Taux</span><b>' + nombre(cr.taux, 2) + ' %</b></div>' : '') +
+      (cr.capital != null ? '<div class="info"><span>Capital restant dû</span><b>' + euros(cr.capital, 0) + '</b></div><div class="info"><span>Intérêts restants</span><b>' + euros(cr.interets, 0) + '</b></div>' : '') +
+      '<div class="info"><span>Payé (enregistré dans l\'appli)</span><b>' + euros(payeAppli) + '</b></div>' +
+      '</div>' +
+      (cr.debut && cr.montant && cr.taux ? '' : '<p class="petit" style="margin:10px 4px 0">Ajoutez la date de début, le montant emprunté et le taux pour voir la progression et le capital restant dû.</p>') +
+      '<button type="button" class="btn" id="btnInfosCredit" style="width:100%;margin-top:14px">✏️ Compléter les infos du crédit</button>' +
+      '<h2>Par année</h2><div class="carte"><table class="tableau">' +
+      annees.map(function (a) { return '<tr><td>' + a + '</td><td class="petit">' + cr.parAn[a] + ' mensualité' + (cr.parAn[a] > 1 ? 's' : '') + '</td><td>' + euros(cr.parAn[a] * cr.M, 0) + '</td></tr>'; }).join('') +
+      '</table></div>';
+    el('btnRetourCredit').onclick = function () { aller('Accueil'); };
+    el('btnInfosCredit').onclick = formCredit;
+  }
+  function formCredit() {
+    var r = D.reglages;
+    ouvrir('<h3>Infos du crédit</h3>' +
+      '<div class="duo"><div class="champ"><label>Début du crédit</label><input id="fcDebut" type="date" value="' + h(r.creditDebut || '') + '"></div>' +
+      '<div class="champ"><label>Taux (%)</label><input id="fcTaux" type="text" inputmode="decimal" placeholder="ex. 1,35" value="' + h(String(r.creditTaux || '').replace('.', ',')) + '"></div></div>' +
+      '<div class="champ"><label>Montant emprunté (€)</label><input id="fcMontant" type="text" inputmode="decimal" placeholder="ex. 80 000" value="' + h(String(r.creditMontant || '').replace('.', ',')) + '"></div>' +
+      '<p class="petit" style="margin:0 4px 14px">Mensualité : ' + euros(num(r.creditMensualite) || 361.45) + ' · dernière le ' + h(dateLongue(r.creditFin || '2042-03-05')) + '</p>' +
+      '<div class="actions"><button type="button" class="btn principal" id="fcOk">Enregistrer</button></div>');
+    el('fcOk').onclick = function () {
+      var v = { creditDebut: val('fcDebut'), creditTaux: val('fcTaux').replace(',', '.'), creditMontant: val('fcMontant').replace(/\s/g, '').replace(',', '.') };
+      ecrireServeur('majReglages', [v], 'Infos du crédit enregistrées');
+    };
   }
 
   function vueDepenses() {
@@ -406,7 +549,7 @@
       '<div class="annees"><button type="button" data-annee="' + (a - 1) + '">‹ ' + (a - 1) + '</button><button type="button" class="actif">Année ' + a + '</button><button type="button" data-annee="' + (a + 1) + '">' + (a + 1) + ' ›</button></div>' +
       '<div class="tuiles deux"><div class="tuile"><div class="t">Total ' + a + '</div><div class="v">' + euros(total) + '</div></div>' +
       '<div class="tuile"><div class="t">Moyenne par mois</div><div class="v">' + euros(total / moisEcoules) + '</div></div></div>' +
-      '<h2>Par mois</h2><div class="carte">' + graphBarres(parMois, '#f5c518', function (v) { return euros(v, 0); }) + '</div>' +
+      '<h2>Par mois</h2><div class="carte">' + graphBarres(parMois, '#4f46e5', function (v) { return euros(v, 0); }) + '</div>' +
       '<h2>Par catégorie</h2>' +
       (cats.length ? '<div class="carte barres">' + cats.map(function (k) { var c = categorie(k); return '<div class="barre"><div class="haut2"><span>' + c.ico + ' ' + h(c.nom) + '</span><b>' + euros(parCat[k]) + '</b></div><div class="rail"><i style="width:' + Math.max(3, parCat[k] / max * 100) + '%;background:' + c.coul + '"></i></div></div>'; }).join('') + '</div>' : '<div class="vide">Aucune dépense en ' + a + '.</div>') +
       Object.keys(groupes).map(function (k) {
@@ -580,12 +723,13 @@
 
   // Clics dans les listes (délégation)
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest ? ev.target.closest('[data-dep],[data-rel],[data-ech],[data-aller]') : null;
+    var t = ev.target.closest ? ev.target.closest('[data-dep],[data-rel],[data-ech],[data-energie-aller],[data-aller]') : null;
     if (!t || !D || t.closest('.feuille')) return;
     var id;
     if ((id = t.getAttribute('data-dep'))) formDepense(D.depenses.filter(function (x) { return x.id === id; })[0] || {});
     else if ((id = t.getAttribute('data-rel'))) formReleve(D.releves.filter(function (x) { return x.id === id; })[0] || {});
     else if ((id = t.getAttribute('data-ech'))) formEcheance(D.echeances.filter(function (x) { return x.id === id; })[0] || {});
+    else if ((id = t.getAttribute('data-energie-aller'))) { energieChoisie = id; aller('Energie'); }
     else if ((id = t.getAttribute('data-aller'))) aller(id);
   });
   document.querySelectorAll('nav [data-vue]').forEach(function (b) { b.onclick = function () { aller(b.getAttribute('data-vue')); }; });

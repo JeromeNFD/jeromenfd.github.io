@@ -281,40 +281,54 @@
   }
 
   // ---------- Dessin de la maison (illustration) ----------
+  // Dessin de la maison de Metz, d'après la photo : maison blanche à toit plat brun, deux volets roulants à moitié
+  // baissés à l'étage, auvent gris au-dessus du garage, porte sombre à gauche, haie et arbre à droite,
+  // allée en pente et petite clôture blanche.
   var MAISON_SVG =
     '<svg class="maisonDessin" viewBox="0 0 400 250" aria-hidden="true">' +
     '<ellipse cx="200" cy="205" rx="178" ry="38" fill="#e3e7ee"/>' +
     '<ellipse cx="200" cy="200" rx="172" ry="34" fill="#dbeee3"/>' +
     '<ellipse cx="200" cy="198" rx="164" ry="30" fill="#e8f5ec"/>' +
-    // arbres
-    '<rect x="62" y="150" width="4" height="34" fill="#8b6b4a"/><circle cx="64" cy="140" r="20" fill="#7cc8a0"/><circle cx="58" cy="134" r="9" fill="#9bd9b6"/>' +
-    '<rect x="334" y="152" width="4" height="32" fill="#8b6b4a"/><circle cx="336" cy="142" r="18" fill="#7cc8a0"/><circle cx="331" cy="137" r="8" fill="#9bd9b6"/>' +
-    '<circle cx="318" cy="186" r="9" fill="#8fd1ad"/><circle cx="92" cy="190" r="6" fill="#8fd1ad"/><circle cx="300" cy="194" r="5" fill="#8fd1ad"/>' +
     // corps principal (face + côté)
-    '<polygon points="110,110 250,110 250,192 110,192" fill="#ead9bd"/>' +
-    '<polygon points="250,110 300,92 300,174 250,192" fill="#d5c09f"/>' +
-    // toit
-    '<polygon points="100,112 180,62 260,112" fill="#f07c2c"/>' +
-    '<polygon points="180,62 232,44 310,94 260,112" fill="#e0661c"/>' +
-    '<polygon points="100,112 260,112 262,118 98,118" fill="#c9561a"/>' +
-    // cheminée
-    '<polygon points="214,56 226,52 226,72 214,76" fill="#cdb38f"/><polygon points="226,52 234,55 234,70 226,72" fill="#b89d78"/>' +
-    // fenêtres face
-    '<rect x="126" y="126" width="26" height="24" rx="2" fill="#fff"/><rect x="129" y="129" width="20" height="18" fill="#8fb6d8"/><rect x="138" y="129" width="2" height="18" fill="#fff"/>' +
-    '<rect x="208" y="126" width="26" height="24" rx="2" fill="#fff"/><rect x="211" y="129" width="20" height="18" fill="#8fb6d8"/><rect x="220" y="129" width="2" height="18" fill="#fff"/>' +
-    '<rect x="126" y="160" width="26" height="22" rx="2" fill="#fff"/><rect x="129" y="163" width="20" height="16" fill="#8fb6d8"/>' +
-    '<rect x="120" y="125" width="6" height="26" fill="#f5c518"/><rect x="152" y="125" width="6" height="26" fill="#f5c518"/>' +
-    '<rect x="202" y="125" width="6" height="26" fill="#f5c518"/><rect x="234" y="125" width="6" height="26" fill="#f5c518"/>' +
-    // porte
-    '<rect x="170" y="152" width="26" height="40" rx="12" fill="#fff"/><rect x="174" y="157" width="18" height="35" rx="9" fill="#f5c518"/><circle cx="187" cy="176" r="1.6" fill="#7a5b10"/>' +
-    '<rect x="164" y="190" width="38" height="5" fill="#b8bec8"/>' +
-    // fenêtres côté
-    '<polygon points="262,128 284,120 284,140 262,148" fill="#7fa6c8"/><polygon points="262,160 284,152 284,170 262,178" fill="#7fa6c8"/>' +
-    // garage / annexe
-    '<polygon points="300,130 340,116 340,172 300,186" fill="#e6d4b5"/><polygon points="296,130 318,106 344,116 300,132" fill="#f07c2c"/>' +
-    '<polygon points="308,150 332,142 332,176 308,184" fill="#cfd5de"/>' +
+    '<polygon points="96,88 262,88 262,192 96,192" fill="#f4f0e8"/>' +
+    '<polygon points="262,88 306,72 306,176 262,192" fill="#ddd6c9"/>' +
+    // toit plat brun
+    '<polygon points="92,80 266,80 310,64 136,64" fill="#a0705a"/>' +
+    '<polygon points="92,80 266,80 266,89 92,89" fill="#6e4636"/>' +
+    '<polygon points="266,80 310,64 310,72 266,89" fill="#5a3829"/>' +
+    // étage : fenêtres avec volets roulants à moitié baissés
+    '<rect x="112" y="100" width="36" height="28" rx="2" fill="#fff"/><rect x="115" y="103" width="30" height="22" fill="#8fb6d8"/>' +
+    '<rect x="115" y="103" width="30" height="12" fill="#eceff3"/><path d="M115 107h30M115 111h30" stroke="#d6dbe2" stroke-width="1"/>' +
+    '<rect x="172" y="100" width="50" height="28" rx="2" fill="#fff"/><rect x="175" y="103" width="44" height="22" fill="#8fb6d8"/>' +
+    '<rect x="175" y="103" width="44" height="13" fill="#eceff3"/><path d="M175 107h44M175 111h44" stroke="#d6dbe2" stroke-width="1"/>' +
+    '<rect x="232" y="100" width="24" height="26" rx="2" fill="#fff"/><rect x="235" y="103" width="18" height="20" fill="#8fb6d8"/><rect x="243" y="103" width="2" height="20" fill="#fff"/>' +
+    // fenêtre côté
+    '<polygon points="276,104 294,98 294,116 276,122" fill="#9dbbd6"/>' +
+    // auvent gris au-dessus du garage
+    '<rect x="164" y="134" width="70" height="16" fill="#9aa3ae"/><rect x="164" y="132" width="70" height="3" fill="#c3c9d1"/>' +
+    // rez-de-chaussée gauche : partie en retrait, petite fenêtre et porte sombre
+    '<rect x="96" y="150" width="66" height="42" fill="#e9e3d7"/>' +
+    '<rect x="104" y="160" width="18" height="16" rx="1" fill="#fff"/><rect x="106" y="162" width="14" height="12" fill="#4b5563"/>' +
+    '<rect x="132" y="156" width="16" height="36" rx="1" fill="#3f4650"/><circle cx="145" cy="175" r="1.2" fill="#cbd5e1"/>' +
+    // porte de garage blanche
+    '<rect x="170" y="152" width="58" height="40" fill="#fbfbfa"/>' +
+    '<path d="M170 160h58M170 168h58M170 176h58M170 184h58" stroke="#e3e6ea" stroke-width="1.2"/>' +
+    // allée en pente et murets
+    '<polygon points="170,192 228,192 252,236 146,236" fill="#cdd1d6"/>' +
+    '<path d="M163 204h72M157 216h84M151 228h96" stroke="#bcc1c8" stroke-width="1"/>' +
+    '<polygon points="160,192 170,192 146,236 134,236" fill="#b7bec8"/>' +
+    // arbuste taillé en boule à gauche
+    '<rect x="78" y="158" width="3" height="30" fill="#8b6b4a"/><circle cx="79.5" cy="152" r="14" fill="#5fa67c"/><circle cx="75" cy="147" r="6" fill="#7cc8a0"/>' +
+    // arbre et haie à droite
+    '<rect x="276" y="150" width="4" height="30" fill="#8b6b4a"/>' +
+    '<circle cx="282" cy="128" r="24" fill="#5c9f73"/><circle cx="266" cy="140" r="16" fill="#6fb58a"/><circle cx="296" cy="142" r="15" fill="#6fb58a"/><circle cx="276" cy="120" r="9" fill="#8fd1ad"/>' +
+    '<rect x="232" y="164" width="84" height="30" rx="12" fill="#4f9a6c"/><circle cx="246" cy="168" r="8" fill="#5fa67c"/><circle cx="270" cy="166" r="9" fill="#5fa67c"/><circle cx="296" cy="168" r="8" fill="#5fa67c"/>' +
+    // pilier gris et petite clôture blanche
+    '<rect x="258" y="190" width="12" height="34" rx="2" fill="#aab2bd"/><rect x="257" y="188" width="14" height="4" rx="1" fill="#c6ccd4"/>' +
+    '<rect x="270" y="210" width="78" height="10" fill="#c6ccd4"/>' +
+    '<path d="M270 198h78M270 210h78" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M274 210l8-12 8 12 8-12 8 12 8-12 8 12 8-12 8 12 8-12" stroke="#fff" stroke-width="1.5" fill="none"/>' +
     '</svg>';
-
   // ---------- Vues ----------
   function dessiner() {
     if (!D) return;

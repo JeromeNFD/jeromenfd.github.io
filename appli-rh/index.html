@@ -28,6 +28,7 @@
   #ecranNfd .roue { width:34px; height:34px; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:#818cf8;
           margin:4px auto 0; animation:tour .8s linear infinite; }
   @keyframes tour { to { transform:rotate(360deg); } }
+  #ecranNfd button.second { display:block; margin:14px auto 0; background:transparent; border:1px solid rgba(255,255,255,.25); font-size:15px; padding:11px 20px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -42,6 +43,19 @@
     <h1>Appli RH</h1>
     <p>Connectez-vous avec votre compte Google autorisé.</p>
     <button type="button" id="btnConnexion">Se connecter avec Google</button>
+  </div>
+  <div id="verrou" hidden>
+    <h1>Appli RH verrouillée</h1>
+    <p>Déverrouillez avec Face ID.</p>
+    <button type="button" id="btnDeverrouiller">🔓 Déverrouiller</button>
+    <p id="verrouErreur" style="color:#fca5a5;margin:16px 0 0" hidden>Déverrouillage refusé ou annulé.</p>
+    <button type="button" id="btnVerrouGoogle" class="second" hidden>Se reconnecter avec Google</button>
+  </div>
+  <div id="proposer" hidden>
+    <h1>Protéger l'Appli RH</h1>
+    <p>Activez Face ID : l'appli sera verrouillée à chaque ouverture sur cet appareil.</p>
+    <button type="button" id="btnActiver">🔒 Activer Face ID</button>
+    <button type="button" id="btnPasIci" class="second">Pas sur cet appareil</button>
   </div>
   <div id="panne" hidden>
     <h1>Appli RH</h1>
@@ -61,7 +75,12 @@
   if (SERVEUR.indexOf('https://') !== 0) { location.replace(APPLI_GOOGLE); return; }
 
   function el(id) { return document.getElementById(id); }
-  function montrer(id) { ['chargement', 'connexion', 'panne'].forEach(function (x) { el(x).hidden = x !== id; }); }
+  var ECRANS = ['chargement', 'connexion', 'panne', 'verrou', 'proposer'], enVerrou = false;
+  function montrer(id) {
+    if (id === 'chargement' && enVerrou) return;   // l'écran Face ID reste affiché pendant le chargement
+    if (id === 'connexion' || id === 'panne') enVerrou = false;
+    ECRANS.forEach(function (x) { el(x).hidden = x !== id; });
+  }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function ecrire(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 
@@ -71,6 +90,51 @@
     ecrire(K_JETON, h.get('jeton'));
     if (h.get('ordre')) ecrire(K_ORDRE, h.get('ordre'));
     history.replaceState(null, '', location.pathname);
+  }
+
+  // ---------- Verrou Face ID (reste sur l'appareil : l'iPhone vérifie seulement que c'est bien vous) ----------
+  var K_VERROU = 'nfdVerrou', K_PAS_ICI = 'nfdVerrouNon';
+  var ouvrirAppli, appliOuverte = new Promise(function (r) { ouvrirAppli = r; }), faceIdEnCours = false;
+  function octets(n) { var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
+  function faceIdPossible() {
+    if (!window.PublicKeyCredential || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.resolve(false);
+    return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; });
+  }
+  function deverrouille() { enVerrou = false; montrer('chargement'); ouvrirAppli(); }
+  function deverrouiller(auto) {
+    if (faceIdEnCours) return;
+    faceIdEnCours = true;
+    var id = Uint8Array.from(atob(lire(K_VERROU)), function (c) { return c.charCodeAt(0); });
+    navigator.credentials.get({ publicKey: { challenge: octets(32), allowCredentials: [{ type: 'public-key', id: id, transports: ['internal'] }], userVerification: 'required', timeout: 60000 } })
+      .then(function () { faceIdEnCours = false; deverrouille(); })
+      .catch(function () {
+        faceIdEnCours = false;
+        if (auto) return;   // l'iPhone n'a pas voulu le lancer tout seul : on attend l'appui sur le bouton
+        el('verrouErreur').hidden = false; el('btnVerrouGoogle').hidden = false;
+      });
+  }
+  el('btnDeverrouiller').onclick = function () { deverrouiller(false); };
+  el('btnVerrouGoogle').onclick = function () {
+    if (!confirm('Effacer la connexion de cet appareil et se reconnecter avec Google ?')) return;
+    ecrire(K_JETON, null); ecrire(K_PAGE, null); ecrire(K_VERROU, null); location.href = APPLI_GOOGLE + '?connexion=1';
+  };
+  el('btnActiver').onclick = function () {
+    navigator.credentials.create({ publicKey: {
+      challenge: octets(32), rp: { name: 'Appli RH' },
+      user: { id: octets(16), name: 'Appli RH', displayName: 'Appli RH' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none' } })
+      .then(function (c) { ecrire(K_VERROU, btoa(String.fromCharCode.apply(null, new Uint8Array(c.rawId)))); deverrouille(); })
+      .catch(function () {});
+  };
+  el('btnPasIci').onclick = function () { ecrire(K_PAS_ICI, '1'); deverrouille(); };
+  function verrouDemarrage() {
+    if (!lire(K_JETON)) { ouvrirAppli(); return; }
+    if (lire(K_VERROU)) { enVerrou = true; montrer('verrou'); deverrouiller(true); return; }
+    if (lire(K_PAS_ICI)) { ouvrirAppli(); return; }
+    enVerrou = true;
+    faceIdPossible().then(function (ok) { if (ok) montrer('proposer'); else deverrouille(); });
   }
 
   el('btnConnexion').onclick = function () { location.href = APPLI_GOOGLE + '?connexion=1'; };
@@ -87,6 +151,9 @@
       'var S=' + JSON.stringify(SERVEUR) + ',K=' + JSON.stringify(K_JETON) + ',KP=' + JSON.stringify(K_PAGE) + ',E=' + JSON.stringify(empreinte || '') + ',C=' + JSON.stringify(cle) + ';' +
       // Écran affiché depuis la mémoire : on vérifie en arrière-plan s'il existe une version plus récente.
       'if(E)setTimeout(function(){appel("__page",[E],function(r){if(r&&r.html){try{localStorage.setItem(KP,JSON.stringify({empreinte:r.empreinte,html:r.html,cle:r.cle||C}));}catch(e){}}},function(){});},4000);' +
+      // Face ID : après 5 minutes en arrière-plan, l'appli se recharge et redemande Face ID.
+      'var cd=0;document.addEventListener("visibilitychange",function(){var v=null;try{v=localStorage.getItem(' + JSON.stringify(K_VERROU) + ');}catch(e){}if(!v)return;' +
+        'if(document.hidden)cd=Date.now();else if(cd&&Date.now()-cd>300000){document.documentElement.style.visibility="hidden";location.reload();}});' +
       'window.CLE_UTIL=' + JSON.stringify(cle) + ';' +
       'function jeton(){try{return localStorage.getItem(K);}catch(e){return null;}}' +
       'function appel(fn,args,ok,ko,uo){' +
@@ -127,9 +194,12 @@
   function afficher(html, cle, empreinte) {
     var page = html.replace(/<head[^>]*>/i, function (m) { return m + ENTETE + cale(cle, empreinte); });
     function remplacer() { document.open(); document.write(page); document.close(); }
-    // La page doit avoir fini de se charger : sinon l'appli s'ajoute à côté de l'écran de chargement au lieu de le remplacer.
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(remplacer, 0); });
-    else remplacer();
+    // L'appli ne s'affiche qu'une fois Face ID passé (la page a pu se charger pendant ce temps).
+    appliOuverte.then(function () {
+      // La page doit avoir fini de se charger : sinon l'appli s'ajoute à côté de l'écran de chargement au lieu de le remplacer.
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(remplacer, 0); });
+      else remplacer();
+    });
   }
 
   function demarrer() {
@@ -158,6 +228,7 @@
         montrer('panne');
       });
   }
+  verrouDemarrage();
   demarrer();
 })();
 </script>
